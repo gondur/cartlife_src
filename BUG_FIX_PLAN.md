@@ -1,5 +1,7 @@
 # Cart Life bug investigation and fix plan
 
+The consolidated execution order and updated engine evidence are in [FINAL_BUG_FIX_PLAN.md](FINAL_BUG_FIX_PLAN.md). Start there for future implementation. This document retains the detailed source analysis and acceptance matrices from the earlier pass.
+
 For a hands-on AGS 3.6.3.17 investigation workflow for the unresolved cases, follow [COMPLEX_BUG_DIAGNOSIS.md](COMPLEX_BUG_DIAGNOSIS.md).
 
 Investigated 2026-12-03 against checkout `b82878b`, following `AGENTS.md`, `README.md`, and `KNOWN_BUGS.md`.
