@@ -4,7 +4,7 @@ For a hands-on AGS 3.6.3.17 investigation workflow for the unresolved cases, fol
 
 Investigated 2026-12-03 against checkout `b82878b`, following `AGENTS.md`, `README.md`, and `KNOWN_BUGS.md`.
 
-This is a source investigation and implementation plan. No gameplay fixes were made, and no historical report was marked fixed. No AGS build or game reproduction was performed. AGS Editor was not found on PATH or running during the check; sprite archives and existing `_Debug` executables are present, but those executables are not evidence that this exact source compiles or exhibits a report. Line numbers below refer to the inspected checkout.
+This began as a source investigation and implementation plan. No gameplay fixes were made, and no historical report was marked fixed. The initial investigation did not perform an AGS build or game reproduction and did not find AGS Editor on PATH or running. A subsequent baseline check on 2026-12-03 located the installed AGS Editor 3.6.3.17, reproduced the room compilation error, and successfully compiled an isolated project copy after the prerequisite corrections described in section 2. Gameplay reproduction remains pending. Unless noted otherwise, line numbers below refer to the initially inspected checkout.
 
 **Evidence levels:** **Source defect** means the incorrect assignment, missing branch, or state handling is visible in the code. It does not mean the historical report was reproduced. **Candidate** means the code offers a plausible mechanism but a saved-game reproduction is needed. **Unresolved** means the report or source note is insufficient to identify a cause. **Design/content** means the inspected behavior is intentional or content appears absent; do not invent a gameplay fix without establishing the requirement.
 
@@ -32,11 +32,34 @@ Repeated register reports are grouped by mechanism. Vague crashes and save damag
 
 ## 2. Establish a reproducible baseline before implementation
 
-1. Open `cartlife/Game.agf` in AGS 3.4.0 and compile the unchanged project. Record editor/engine version, commit, and any initial compiler errors. Keep generated files and local editor state out of changes.
-2. In particular, inspect `cartlife/CustomFunctions.asc:9451`: the line ends with `blab1();"); blab1();`. This looks like a stray quote and duplicated fragment in `StartSchoolTalk`, and is a likely baseline compilation blocker. Confirm the compiler result, then fix it in a separate prerequisite change if necessary. Do not confuse it with a historical runtime crash.
+1. Use AGS **3.6.3.17** for the current investigation; 3.4.0 is the historical target documented in `README.md`. Record editor/engine version, commit, local changes, and initial compiler output. Keep generated files and local editor state out of patches and preserve existing workspace changes.
+2. **Compilation baseline verified on 2026-12-03:** AGS reproduced `room1.asc(131): Undefined token 'SetGlobalInt'` with `EnforceObjectBasedScript=True`. Setting it to `False` restored the legacy API used throughout the scripts. The next build exposed an unterminated string at `CustomFunctions.asc:9451` and a parse error at `GlobalScript.asc:739`; removing the duplicated string suffix and the premature closing brace at `GlobalScript.asc:667` resolved them. The corrected isolated project copy compiled with exit code 0 and event-handler warnings. See [the baseline record in KNOWN_BUGS.md](KNOWN_BUGS.md#baseline-room-compilation-undefined-setglobalint-2026-12-03). This verifies compilation, not gameplay or any historical runtime-crash fix.
 3. Make fresh-game checkpoints before a sale, before the first tutorial menu, before Andrus's day-two motel visit, and before Melanie's Saturday morning. Keep test saves outside committed game assets. Record exact steps and state for each failed scenario.
 4. Add temporary diagnostics only where needed: sale item/price/tender, register phase and slot occupancy, selected customer/queue, plot flags, day/time, and character room. Remove or disable diagnostics before shipping.
 5. Compile the whole project after each script or project-file patch and play through the affected flow. Historical reports remain unverified until reproduced; mark fixed in `KNOWN_BUGS.md` only after the corresponding game validation passes.
+
+### W1. Review and resolve event-handler warnings
+
+**Status (2026-12-03):** warnings were observed during the successful AGS 3.6.3.17 baseline build, and the examples below were checked against script bodies and project event assignments. No event links were changed during this review, and gameplay impact remains unverified. A successful build does not establish that every interaction is connected correctly. These findings do not establish a cause for any historical gameplay report.
+
+| Warning / affected area | Source finding | Disposition and validation |
+| --- | --- | --- |
+| Room 1: unlinked `room_LeaveLeft` / `room_LeaveRight` | Both functions are empty. | Harmless unused-code candidates. Remove only after confirming there are no callers or intended edge events; recheck character selection and room exit. |
+| Unlinked numbered button handlers: `Button6_OnClick`, `Button9_OnClick`, `Button16_OnClick`, `Button17_OnClick`, `Button27_OnClick` | These functions are assigned to other controls: `ssItembutton`, `btnConfirmLoad`, `btnDeleteLoad`, `btnCancelLoad`, and `rm_cancel`, respectively. The similarly named numbered buttons have no assignment. | The warnings alone do not show that these actions are broken. Inspect the old controls and test the existing superstore, load/delete/cancel, and menu-cancel actions before renaming handlers or removing obsolete controls. Do not attach handlers to the numbered buttons based on naming alone, especially the save-deletion handler. |
+| `StandImage_OnClick` is unlinked | The function opens `gStand_Gui`, but `StandImage` has no click handler assigned. | Candidate missing interaction. Test the stand-image click and intended route to the stand interface; connect it only after establishing the intended behavior. |
+| Room 28: unlinked `room_FirstLoad` / `room_Leave` | First-load code resets `villainy`; leave code restores George's view and walking speed. | Prioritize the state-restoration candidate. Reproduce entering, interacting, leaving, and returning; inspect existing room hooks before adding or moving cleanup. The first-load reset may be redundant with default initialization. |
+| Missing `step2_OnClick` / `step3_OnClick` on `gMake` | The assignments reference absent functions, while `confirmbox_OnActivate` and `typebox_OnActivate` advance the sale through text entry and update the step graphics. | Possible obsolete assignments, not proven missing sale logic. Complete a normal sale and the Georgetonian shortcut; test the step controls at each stage before removing references or implementing click behavior. |
+| Other missing handlers: GUI background clicks, Soymilk / bSoymilk / Cookbook interactions, `cEgo` interactions, and Room 35 Region 3's walk-off event | The build reports assignments to functions that are absent, including `Slider_Coffee_OnCha`, which differs from the existing slider-change handler. | Review each event's owner, signature, current input path, and intended behavior. Test reachable interactions and classify stale references separately from missing behavior. Do not connect a GUI background-click event to a slider-change handler merely because their names resemble one another. |
+
+**Fix and validation order.**
+
+1. Capture the complete warning list from the current build, with each event's owning room, GUI, control, inventory item, or character. Preserve local editor changes and use an isolated copy for diagnostics when needed.
+2. First exercise the stand interface, Room 28 transitions and George's state, and a complete sale, including the text-entry stages and Georgetonian shortcut. Record expected and actual results plus any runtime error/stack.
+3. Resolve confirmed missing connections with focused patches. Remove stale assignments, empty unused functions, or obsolete controls only when their lack of purpose is established. Preserve handlers already used by other controls; avoid adding empty stubs solely to suppress warnings.
+4. Rebuild the entire project after each patch and exercise the affected interaction, its next use, and save/load where relevant. Compare the resulting warnings with the captured list. Record any remaining warning with an explicit disposition rather than treating it as fixed.
+5. Update `KNOWN_BUGS.md` with reproduction and validation for confirmed gameplay defects. Keep compilation-warning cleanup distinct from gameplay fixes and from the historical register, progression, or crash reports.
+
+**Acceptance:** every original warning has a documented resolution or reason to retain it; confirmed missing interactions work through the intended input path; existing linked actions continue to work; the full project compiles and the affected flows pass manual validation. This review has not yet met those runtime acceptance criteria.
 
 ## 3. R1–R4: Repair the register as one related group
 
@@ -200,7 +223,7 @@ The **tutorial case T1** is also a handoff candidate if the bounded reproduction
 
 ## 10. Suggested patch sequence and completion criteria
 
-1. **Baseline:** establish AGS compilation and separately resolve the likely stray-quote blocker if confirmed.
+1. **Baseline and warning review:** compilation prerequisites are corrected and an isolated AGS 3.6.3.17 build succeeded. Complete W1's event-handler triage, starting with the stand interface, Room 28 transitions, and sale flow; preserve existing shared-handler assignments and validate each cleanup or repaired connection in the game.
 2. **Register lifecycle:** R1 input phases and R2 allocation/cleanup together, followed by consecutive-sale and timeout regression runs.
 3. **Register amounts:** R3 shared tender generation and cent arithmetic; verify R4's documented display behavior. Recheck all character and newspaper payment paths.
 4. **Small inventory patch:** F1 bun exhaustion and hot-dog consumption; include old-save recovery checks.

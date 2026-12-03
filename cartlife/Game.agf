@@ -37,7 +37,7 @@
       <DisplaySingleDialogOption>False</DisplaySingleDialogOption>
       <EnforceNewAudio>False</EnforceNewAudio>
       <EnforceNewStrings>True</EnforceNewStrings>
-      <EnforceObjectBasedScript>True</EnforceObjectBasedScript>
+      <EnforceObjectBasedScript>False</EnforceObjectBasedScript>
       <GUIAlphaStyle>Classic</GUIAlphaStyle>
       <GUIDAsString>{45a48e65-180b-4edc-88e2-473bb19f34ca}</GUIDAsString>
       <GUIHandleOnlyLeftMouseButton>False</GUIHandleOnlyLeftMouseButton>
@@ -342655,7 +342655,9 @@ See KeyboardMovement.txt for details.
   <Component Name="Translations" />
   <Component Name="MusicAndSpeech">
     <SpeechVoxFiles />
-    <PamFiles />
+    <PamFiles>
+      <Folder Name="speech" />
+    </PamFiles>
   </Component>
   <Component Name="Welcome" />
   <Component Name="DebugLog" />

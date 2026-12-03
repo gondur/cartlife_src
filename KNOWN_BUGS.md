@@ -31,6 +31,15 @@ These comments are leads for later review, not proof that a defect remains in th
 
 The project history documents AGS 3.4 compilation and a 32-bit color change for modern display compatibility. These are project/build improvements, not confirmed fixes for the gameplay reports above. No issue 2 report is marked fixed by the issue discussion or repository notes reviewed so far.
 
+### Baseline room compilation: undefined `SetGlobalInt` (2026-12-03)
+
+- Build: this checkout, project version `0.0.0.1`, AGS Editor `3.6.3.17`.
+- Reproduction: compile an isolated copy of `cartlife/Game.agf` with `EnforceObjectBasedScript=True`. AGS fails to save `room1.crm` with `room1.asc(131): Undefined token 'SetGlobalInt'` and exits with code 1.
+- Expected: the room compiles with the legacy global-integer functions used throughout the game available.
+- Cause and change: object-based scripting enforcement hides the legacy API declarations. Set `EnforceObjectBasedScript=False` in `Game.agf`, restoring the existing engine functions and shared global-integer storage without changing room logic.
+- Additional baseline blockers exposed by the first rebuild: `CustomFunctions.asc:9451` had a duplicated `"); blab1();` suffix causing an unterminated string, and `GlobalScript.asc:667` prematurely closed the Vinny startup branch, placing the later public-startup `if` outside `game_start`. Removed the duplicated suffix and the extra closing brace.
+- Validation: an isolated copy of the updated project compiled successfully with AGS `3.6.3.17` (exit code 0); room 1 saved successfully. AGS still reports event-handler linkage warnings, including missing and unlinked handlers, which are outside this build fix. Runtime character-selection validation is pending; this is a verified compilation fix, not a verified gameplay fix.
+
 ## Updating This Ledger
 
 When a report is reproduced or fixed, add the game version/build, steps to reproduce, expected and actual results, and the validating test. Change a status to **Fixed** only after the fix is verified in the game; record workarounds separately.

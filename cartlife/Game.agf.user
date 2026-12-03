@@ -23,6 +23,6 @@
     <LastBuildConfiguration>Release</LastBuildConfiguration>
     <LastBuildGameFileName>DataFile=cartlife,Windows=cartlife,_Debug=cartlife,Linux=cartlife,Web=cartlife,Android=cartlife,</LastBuildGameFileName>
     <RequiredRebuildTime>2026-12-03</RequiredRebuildTime>
-    <RequiresRebuild>True</RequiresRebuild>
+    <RequiresRebuild>False</RequiresRebuild>
   </WorkspaceState>
 </AGSEditorUserData>
