@@ -1,6 +1,6 @@
 # Known Bugs and Fix Status
 
-This ledger collects historical player reports and notes found in the repository. Reports date mostly from 2013–2014. They have not been reproduced against the current game build. “Unverified” means there is no confirmed fix or current reproduction result; a workaround is not a fix.
+This ledger collects historical player reports and notes found in the repository. Reports date mostly from 2013–2014. Most still await reproduction in this checkout. The [controlled gameplay diagnoses](#controlled-gameplay-diagnoses-2026-12-03) record the exact conditions reproduced for Su Chin and Laura.
 
 ## Reports from GitHub Issue 2
 
@@ -31,9 +31,62 @@ These comments are leads for later review, not proof that a defect remains in th
 
 The project history documents AGS 3.4 compilation and a 32-bit color change for modern display compatibility. These are project/build improvements, not confirmed fixes for the gameplay reports above. No issue 2 report is marked fixed by the issue discussion or repository notes reviewed so far.
 
+### Baseline room compilation: undefined `SetGlobalInt` (2026-12-03)
+
+- Build: this checkout, project version `0.0.0.1`, AGS Editor `3.6.3.17`.
+- Reproduction: compile an isolated copy of `cartlife/Game.agf` with `EnforceObjectBasedScript=True`. AGS fails to save `room1.crm` with `room1.asc(131): Undefined token 'SetGlobalInt'` and exits with code 1.
+- Expected: the room compiles with the legacy global-integer functions used throughout the game available.
+- Cause and change: object-based scripting enforcement hides the legacy API declarations. Set `EnforceObjectBasedScript=False` in `Game.agf`, restoring the existing engine functions and shared global-integer storage without changing room logic.
+- Additional baseline blockers exposed by the first rebuild: `CustomFunctions.asc:9451` had a duplicated `"); blab1();` suffix causing an unterminated string, and `GlobalScript.asc:667` prematurely closed the Vinny startup branch, placing the later public-startup `if` outside `game_start`. Removed the duplicated suffix and the extra closing brace.
+- Validation: an isolated copy of the updated project compiled successfully with AGS `3.6.3.17` (exit code 0); room 1 saved successfully. AGS still reports event-handler linkage warnings, including missing and unlinked handlers, which are outside this build fix. Runtime character-selection validation is pending; this is a verified compilation fix, not a verified gameplay fix.
+
 ## Updating This Ledger
 
 When a report is reproduced or fixed, add the game version/build, steps to reproduce, expected and actual results, and the validating test. Change a status to **Fixed** only after the fix is verified in the game; record workarounds separately.
+
+## Controlled gameplay diagnoses (2026-12-03)
+
+An isolated copy of revision `2e90c20` compiled in AGS 3.6.3.17 with existing event-handler warnings. Temporary builds ran on the Windows 3.6.3.17 engine with separate save directories, simulated input, accelerated updates and scripted starting states. These runs establish what happens *from those states*. A playthrough from character selection and save/load validation are pending for both cases. All comparison changes were confined to temporary copies.
+
+### Su Chin disappears during the cat search (N1)
+
+- **Trigger.** Start Andrus outside the motel at the missing-cat stage (global 101 = 8) with timer 14 armed for 1,200 updates, as in `room7.asc:185`. Wait for Su Chin to emerge. During office hours, enter the office before speaking to her, then immediately return. The driver invoked the existing doors in rooms 7 and 28.
+- **Expected.** Andrus can still reach the conversation that advances the search to stage 9. That conversation requires Su Chin to be in Andrus's room (`GlobalScript.asc:5748`, `DialogRequesting.asc:1350`).
+- **Observed.** In both office runs she was in room 7 at 11:31. The exterior exit handler moved her to room 1. She was still there on return and 1,250 updates later at 12:17, with the plot still at 8. In the stay-outside control she was still in room 7 at 12:17.
+- **Cause for this sequence.** Stage 8 places her through a one-shot timer (`room7.asc:501`). Leaving the exterior removes her (`room7.asc:783`). Ordinary reentry only places her from stage 13 onward (`room7.asc:63`). The stage-8 timer has already fired. Both street exits also block departure at stages 8 and 9.
+- **Comparison and remaining check.** Restoring her location only on the stage-8 office return kept her in room 7 through 12:17. This comparison tested location. From a normal save, verify the conversation, finding the cat, and leaving the scene. Also check an office visit before she first appears so a correction preserves the timed entrance.
+
+### Closing Melanie's menu can bring Laura home during a weekend absence (N2)
+
+- **Trigger.** Start Melanie at home on Saturday at 7:30 a.m. with `mel_lostcustody=true` and the tutorial over. Seth's weekend pickup sets this flag (`room2.asc:319`). House entry then places Laura offstage (`room2.asc:119`). Open and close the ordinary inventory menu.
+- **Expected.** The menu preserves Laura's scheduled absence. **Observed.** Laura stayed offstage in room 0 when the menu opened at 7:31. Closing it at 7:32 placed her in room 2 with Melanie. The custody flag stayed true. Waiting until 7:32 without opening the menu left her in room 0.
+- **Cause for this sequence.** The menu-close handler in `GlobalScript.asc:4233` checks the house and hour and unconditionally places Laura at the door. In a comparison build, guarding that assignment with the existing custody flag kept Laura offstage through opening and closing the menu.
+- **Remaining check.** The test seeded the post-pickup flag. Play through Seth's pickup and a normal weekday school morning, including the school dialogue. The cause of a missed Saturday pickup or any other clock or school-travel discrepancy remains open.
+
+## Additional controlled investigations (2026-12-03)
+
+Revision `2e90c20`, AGS editor/Windows engine 3.6.3.17. Full diagnostic builds compiled with baseline warnings. Runs used seeded states, direct calls to existing handlers, isolated save/config directories and dummy video/audio. Some dialogue pauses were shortened. The results establish the mechanisms below from those inputs. Normal UI playthrough, appearance and save/load verification remain pending. Comparison fixes exist only in temporary copies. See [the consolidated plan](FINAL_BUG_FIX_PLAN.md) for reproduction recipes, code anchors and acceptance checks.
+
+| Case | Observed result and interpretation |
+| --- | --- |
+| R1 key timing | Second lock click before drawer completion entered `Botch`, with `drawerisslid=false`. Input handler sends a failed opening condition into answer validation. |
+| R2 slot collision | Add three $1 bills, take the middle one, add $5. Occupancy became `[1,0,2,0,0]`, the third bill was overwritten, and running money was $7 while visible bills totaled $6. |
+| R2 timeout | Five occupied bill slots survived timeout. The next $1 tender retained occupied slot 4 and its denomination controls stayed hidden. |
+| R3 tender | For $7 tender against a $6.25 price, taking every displayed bill left $2. `payup` displayed only $5. |
+| B1a preparation crash | Exactly four menu entries with a transformed cream-cheese order crashed at original `GlobalScript.asc:1722`, `ListBox.Items: invalid index specified`. Four-entry plain-order and five-entry topping controls passed. |
+| B1b cheese order | Purchased-cheese acceptance retained `Plain Bagel` at $1 despite a $0.50 topping. Homemade acceptance changed identity, retained the $1 quote and consumed one cheese unit before checkout. |
+| F1 bun exhaustion | Eating from quantity 1 left quantity 0 and its token. Another use produced -1 and incremented eaten count a second time. |
+| H1 hot-dog refusal | Forced sauerkraut refusal and plain-fallback branches both removed the buyer from the queue and opened preparation. Neither branch terminates before the shared `Make` call. |
+| Q1 full queue crash | With `queposition=10`, George's priority property admitted him beyond a ten-entry queue and crashed at `GlobalScript.asc:2966`, index 10 outside 0–9. A three-entry control admitted him safely. Natural arrival of that exact full state still requires a normal-game regression. |
+| U2 gray sale button | With sale option 3 off, button sprite was 6779, Enabled/Clickable remained true, and its handler reached `Genericbuy`. |
+| C1 cleanup traversal | Register lock animation stayed active after `button_anim_killer`. Resetting the inner control index for each GUI in a comparison stopped it. A separate probe started 562 button animations on 3.6.3.17 successfully. Historical animation-limit crash remains unverified. |
+| C1 The Three | The original [Steam report](https://steamcommunity.com/app/233390/discussions/0/810919057059750128/) refers to “the three”. This likely identifies the named customer group. Seeded two/three-unit milk orders and direct checkouts completed with expected depletion. Historical crash remains unresolved. |
+| C1 shop closure | Andrus closed successfully with an empty queue and one approaching queued customer. Historical fatality remains unverified. |
+| M1 scaling lead | Forced `genericspawn` selection of Clarence already in room 36 changed ManualScaling from true to false. Scaling remained 42% after ten updates. Idle and guarded comparisons kept manual mode and 42%. Giant appearance remains unproduced. |
+| T1 tutorial | Both seeded Tim and passerby-owner continuations armed/fired timer 11 and timed out. The harness set PaperPrice directly although updates derive it from Slider_paper. These runs establish no passerby-specific failure. |
+| U3 menu selection | With 15 seeded menu entries, 1,000 Spin selections reached maximum index 13. Source caps it there. Reachability of a fifteenth menu entry needs checking against the 14-control menu UI. |
+
+Some engine script errors returned process exit code zero. Diagnosis used the actual runtime error output and explicit completion markers. All statuses above remain investigation results pending implementation and acceptance validation.
 
 ## Additional Steam Search Results
 
