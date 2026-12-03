@@ -29403,7 +29403,7 @@
                 <Clickable>False</Clickable>
                 <Enabled>True</Enabled>
                 <Font>4</Font>
-                <Height>22</Height>
+                <Height>28</Height>
                 <ID>2</ID>
                 <Left>160</Left>
                 <Locked>False</Locked>

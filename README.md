@@ -18,7 +18,7 @@ https://sourceforge.net/projects/cartlife/
 
 ## Building
 
-This was originally written in AGS 3.2.1; It compiles and runs now in AGS 3.4.0, which has some improvements over 3.2.1.  
+Cart Life was originally written in AGS 3.2.1. This checkout builds and runs on the AGS 3.6 series, with Windows build and gameplay checks verified on AGS 3.6.3.17. Open `cartlife/Game.agf` in the AGS editor to compile and run the game.
 
 You will need to decompress the multi-part .rar file `acpsprset_DECOMPRESSME.*.rar` to get teh acpsprset, which is the sprites file.
 
