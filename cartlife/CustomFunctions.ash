@@ -154,6 +154,9 @@ import function ending_vinny_leaves();
 import function button_anim_killer();
 
 import int hunger[];
-import int que[10];
+#define CUSTOMER_QUEUE_CAPACITY 10
+import int que[CUSTOMER_QUEUE_CAPACITY];
+import bool queue_customer(Character *customer);
+import function clear_customer_queue();
 import int maxque;
 import int queposition;

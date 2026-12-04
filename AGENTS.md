@@ -18,7 +18,9 @@ Compile the complete project in AGS after script, room, or project-file changes.
 
 ## Commits and Pull Requests
 
-Use concise, descriptive commit subjects; recent history uses short imperative or past-tense summaries. Add a DCO sign-off to every commit (`git commit -s`), as required by `README.md`. For bug fixes, verify that every new commit carries its author's `Signed-off-by` trailer before pushing or opening a pull request. Use `git log <base>..HEAD --format="%h %s%n%(trailers:key=Signed-off-by)"` to audit the branch. Pull requests should explain the issue and change, link a related issue when available, list AGS build/manual checks, and include screenshots for visible changes. Call out any new or modified binary assets.
+Format every commit subject as `type: summary`, for example `fix: prevent customer queue overflow`. After a blank line, include a bulleted commit body with each item phrased in the past tense, for example `- Added a new button`.
+
+Add a DCO sign-off to every commit (`git commit -s`), as required by `README.md`. For bug fixes, verify that every new commit carries its author's `Signed-off-by` trailer before pushing or opening a pull request. Use `git log <base>..HEAD --format="%h %s%n%(trailers:key=Signed-off-by)"` to audit the branch. Pull requests should explain the issue and change, link a related issue when available, list AGS build/manual checks, and include screenshots for visible changes. Call out any new or modified binary assets.
 
 ## Configuration and Assets
 

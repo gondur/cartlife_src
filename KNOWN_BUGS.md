@@ -134,6 +134,14 @@ The strongest new evidence is about register interaction timing: both the develo
 - Fixed and verified in AGS 3.6.3.17 from seeded orders. The engine identified the preparation button at the click coordinates. Dispatching its linked click event and entering the answer with simulated keyboard input advanced the four-item cream-cheese order and a subsequent seeded PB+J order to assembly. Rendered screenshots showed PB+J fitting in both answer columns. The final project compiled again with the probe removed. The cases seed accepted orders and exercise quiz input and preparation, rather than playing from character selection through payment.
 - Normal playtest: as Vinny, with Pipeline Rinse, Pipeline Crest, Plain Bagel and Milk on the menu, a customer accepted homemade cream cheese. Preparation opened the quiz, and A advanced to assembly and a completed sale. The full cream-cheese answer wrapped into C and pushed Milk below the grid. The quiz now displays “Cream Cheese” in place of the full answer. The project compiled in AGS 3.6.3.17 with existing event linkage warnings. In a seeded AGS run using the same four menu entries, the shortened label fit on one row in both columns. Engine text-height checks passed and screenshots confirmed all four shown answers stayed in their rows.
 
+### Q1 customer queue overflow and departure handling
+
+- Reproduction on `777ec63`, game version `0.0.0.1`, AGS 3.6.3.17. Start Andrus at his open Franklin stand with ten queued customers, then have George approach as a priority customer. The original build tries to write queue index 10 and aborts. The expected result is that George keeps walking when the queue is full and can join when a slot opens.
+- Change. The queue admits each customer once and applies its ten-slot limit to everyone. A departure removes only that customer, keeps the other customers in order, and clears the vacated slot. Closing the stand makes each queued customer walk away before the next opening.
+- Validation. The full project compiled with the existing event-linkage warnings. An isolated Windows AGS run with seeded Franklin queues checked one, three, and ten customers, a priority arrival at capacity and after a slot opened, a priority arrival above the reputation limit, a duplicate approach with space available, and departures from the head, middle, and tail. An unrelated passerby preserved the line and its active sale. Empty-menu cancellation, price rejection, and patience timeout advanced the line once. The next customer reached the normal greeting. Exercising the cart-close handler released all three waiting customers, and closing an empty stand also completed.
+- Save recovery. A save created with the original scripts included a hole, a duplicate, an invalid character ID, a customer in another room, and a stale entry past the recorded count. The fixed build restored the save and kept the valid customers within the recorded count in order, with the remaining slots empty.
+- Fixed and verified from seeded AGS states. A full playthrough from character selection to a naturally full queue remains untested. Vinny's separate report of silent customers still needs a reproduction that identifies whether they join the queue.
+
 ### Superstore buttermilk price has no matching stock
 
 - Report: while shopping as Vinny, buttermilk was missing at the Superstore. To verify, open its Ingredients tab and scroll through the stock.
@@ -151,6 +159,20 @@ The strongest new evidence is about register interaction timing: both the develo
 
 - Player report: during the B1a playtest, occasional NPCs walked up to Vinny's open cart and stopped without opening a dialogue window. Later customers could still buy items. The silent visitors walked away when Vinny picked up the stand.
 - Status: reported. Record the NPC, location, time, and whether waiting or initiating conversation starts an order. Check whether the NPC actually joins the queue and reaches the front before linking this to the known queue defects.
+
+## Full playthrough checklist
+
+Add a checkbox here whenever a fix has a remaining check for a natural playthrough. Check a box once you see the expected behavior in normal play. Leave it open if the situation never comes up. For a failure, note the character, day and time, location, and what happened. Keep a save from just before the failure if available.
+
+### Andrus
+
+- [ ] **Q1 — Full queue at Franklin.** If ten customers are waiting and George approaches, he should keep walking without a crash. If he approaches again after a slot opens, he should be able to join.
+- [ ] **Q1 — Closing with a line.** Close the stand while several customers are still waiting. Everyone should walk away. Reopen and check that the next customer can order.
+
+### Vinny
+
+- [ ] **B1a — Cream cheese quiz.** With exactly four entries on the menu, accept a cream cheese order and start preparation. All four answers should fit in their rows. Pick “Cream Cheese” and finish the sale.
+- [ ] **B1a — PB+J quiz.** If a PB+J order comes up, check that “PB+J Bagel” fits on one row and that picking it advances to assembly.
 
 ## Future UI improvements
 
