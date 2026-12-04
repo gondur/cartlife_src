@@ -106,6 +106,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
     - Fixed a crash when starting preparation for a bagel with a topping on a four-item menu. The quiz now picks wrong answers from valid menu entries and cancels safely if the menu is empty.
     - Shortened the cream cheese and PB+J quiz answers so they fit in both columns. A playtest as Vinny confirmed that a homemade cream cheese order could be prepared and sold with exactly four items on the menu.
     - Fixed a crash when a priority customer tried to join a full ten-person queue. Departing customers now leave the rest of the line in order, and closing the stand sends everyone in the queue away.
+    - Fixed Vinny's cart marker so the map shows Collins District while the pushcart is inside Georgetown Machinery. The marker also refreshes when loading a saved game on the map.
     - See [Known Bugs](KNOWN_BUGS.md) for reproduction steps, validation results, and open reports.
 
 - #####  "Open Sores" 0.1 - 2017-06-30
