@@ -18,7 +18,7 @@ https://sourceforge.net/projects/cartlife/
 
 ## Building
 
-This was originally written in AGS 3.2.1; It compiles and runs now in AGS 3.4.0, which has some improvements over 3.2.1.  
+Cart Life was originally written in AGS 3.2.1. This checkout builds and runs on the AGS 3.6 series, with Windows build and gameplay checks verified on AGS 3.6.3.17. Open `cartlife/Game.agf` in the AGS editor to compile and run the game.
 
 You will need to decompress the multi-part .rar file `acpsprset_DECOMPRESSME.*.rar` to get teh acpsprset, which is the sprites file.
 
@@ -100,6 +100,12 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 
 
 ## Changelog
+
+- ##### Unreleased
+    - Fixed build errors that prevented the project from compiling in AGS 3.6.3.17, including a legacy room scripting setting and two script syntax errors.
+    - Fixed a crash when starting preparation for a bagel with a topping on a four-item menu. The quiz now picks wrong answers from valid menu entries and cancels safely if the menu is empty.
+    - Shortened the cream cheese and PB+J quiz answers so they fit in both columns. A playtest as Vinny confirmed that a homemade cream cheese order could be prepared and sold with exactly four items on the menu.
+    - See [Known Bugs](KNOWN_BUGS.md) for reproduction steps, validation results, and open reports.
 
 - #####  "Open Sores" 0.1 - 2017-06-30
     - Now compiles successfully on AGS 3.4

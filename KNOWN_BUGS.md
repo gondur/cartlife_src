@@ -124,3 +124,34 @@ The following sources add reports and diagnostic clues beyond the Steam threads 
 ### Interpretation for future diagnosis
 
 The strongest new evidence is about register interaction timing: both the developer and a separate guide describe a too-fast key click, and this repository labels a nearby source section for that bug. The disappearance report is also more specific than “no change”: it ties the symptom to handing out a fifth unit of one denomination followed by a transaction timeout. Treat both as reproduction leads, not proof of a current defect. Search results and guide notes can mix bugs with deliberate difficulty, missing content, or version differences; record the game build and exact reproduction before changing status.
+
+### B1a preparation quiz fix validation
+
+- Reproduction: set the menu to Plain Bagel, Coffee, Milk and Hot Dog, accept a cream-cheese bagel order, then select the first preparation step. The original build aborts with `ListBox.Items: invalid index specified`. The quiz should show the accepted order once among four answers and advance when its letter is entered.
+- Change: the quiz scans valid menu entries, skips the accepted order, and supplies fallback choices when fewer than three candidates are available. Empty menus cancel through the shared sale cleanup. The quiz displays the long peanut butter and jelly order as “PB+J Bagel”.
+- Validation: the full project compiled in AGS 3.6.3.17 with existing event linkage warnings. An isolated Windows engine probe invoked the preparation and confirmation handlers for menu sizes 0–5 and 14 with plain, cream-cheese, and PB+J orders. Empty menus cleared the active sale. Every nonempty case produced nonblank choices and advanced to assembly with the correct answer in all four positions. The probe reached its completion marker.
+- Follow-up validation: AGS saved and restored a four-item cream-cheese order before preparation. The restored order opened the quiz and accepted the correct answer. Measuring PB+J answer text in the engine exposed that the B/D label was too short for two lines. Matching its height to the A/C label resolved the failure. The save/restore and label-fit probe reached its completion marker.
+- Fixed and verified in AGS 3.6.3.17 from seeded orders. The engine identified the preparation button at the click coordinates. Dispatching its linked click event and entering the answer with simulated keyboard input advanced the four-item cream-cheese order and a subsequent seeded PB+J order to assembly. Rendered screenshots showed PB+J fitting in both answer columns. The final project compiled again with the probe removed. The cases seed accepted orders and exercise quiz input and preparation, rather than playing from character selection through payment.
+- Normal playtest: as Vinny, with Pipeline Rinse, Pipeline Crest, Plain Bagel and Milk on the menu, a customer accepted homemade cream cheese. Preparation opened the quiz, and A advanced to assembly and a completed sale. The full cream-cheese answer wrapped into C and pushed Milk below the grid. The quiz now displays “Cream Cheese” in place of the full answer. The project compiled in AGS 3.6.3.17 with existing event linkage warnings. In a seeded AGS run using the same four menu entries, the shortened label fit on one row in both columns. Engine text-height checks passed and screenshots confirmed all four shown answers stayed in their rows.
+
+### Superstore buttermilk price has no matching stock
+
+- Report: while shopping as Vinny, buttermilk was missing at the Superstore. To verify, open its Ingredients tab and scroll through the stock.
+- Source evidence: room 21 displays Jenny's ingredient inventory. Startup adds milk and cream to it but does not add buttermilk. The buttermilk purchase handler nevertheless defines a $4.88 price for room 21. Bigby and Organique explicitly stock buttermilk.
+- Status: source mismatch confirmed. Confirm intended Superstore availability before adding stock or removing the unused price. Whether the Superstore was meant to sell it remains open.
+
+### Vinny's map points to Franklin while his cart is in Alice's shop
+
+- Reproduction: start a fresh Vinny run, talk to Alice at Georgetown Machinery until “Got Pushcart!” appears, and leave the cart inside. Open the map. The player confirmed the cart was sitting in the shop while the “Stand is here” marker pointed to 5th and Franklin.
+- Expected: show the cart at Georgetown Machinery, or hide the marker if that location cannot be shown.
+- Source lead: Alice's handoff puts the cart in room 12. The map updates the marker only for listed rooms, and room 12 is absent. Verify the marker before pickup, after pickup in the shop, and after parking the cart in a mapped room.
+- Earlier report: Alice opened the regular sales menu on a prior run with the same Franklin marker. That run may have resumed existing progress with the cart already in the shop. A skipped handoff has not been independently reproduced.
+
+### Some NPCs stop at Vinny's cart without starting an order
+
+- Player report: during the B1a playtest, occasional NPCs walked up to Vinny's open cart and stopped without opening a dialogue window. Later customers could still buy items. The silent visitors walked away when Vinny picked up the stand.
+- Status: reported. Record the NPC, location, time, and whether waiting or initiating conversation starts an order. Check whether the NPC actually joins the queue and reaches the front before linking this to the known queue defects.
+
+## Future UI improvements
+
+- Add AM/PM indicators to the transit menu times so players can tell morning and evening departures apart.

@@ -6,7 +6,7 @@ This repository contains the Cart Life Adventure Game Studio (AGS) project. The 
 
 ## Build, Run, and Test
 
-Install Adventure Game Studio 3.4.0 (the version documented by this project), then open `cartlife/Game.agf` and use AGS to compile and run the game. If the sprite archive is missing or needs to be rebuilt, extract the multipart `cartlife/acpsprset_DECOMPRESSME.part*.rar` files as described in `README.md`. No automated test or lint command is configured; validate changes by compiling and exercising the affected game flow in AGS.
+Install Adventure Game Studio 3.6.3.17 (the verified release in the AGS 3.6 series), then open `cartlife/Game.agf` and use AGS to compile and run the game. If the sprite archive is missing or needs to be rebuilt, extract the multipart `cartlife/acpsprset_DECOMPRESSME.part*.rar` files as described in `README.md`. No automated test or lint command is configured; validate changes by compiling and exercising the affected game flow in AGS.
 
 ## Coding Style & Naming
 
@@ -18,7 +18,7 @@ Compile the complete project in AGS after script, room, or project-file changes.
 
 ## Commits and Pull Requests
 
-Use concise, descriptive commit subjects; recent history uses short imperative or past-tense summaries. Add a DCO sign-off to every commit (`git commit -s`), as required by `README.md`. Pull requests should explain the issue and change, link a related issue when available, list AGS build/manual checks, and include screenshots for visible changes. Call out any new or modified binary assets.
+Use concise, descriptive commit subjects; recent history uses short imperative or past-tense summaries. Add a DCO sign-off to every commit (`git commit -s`), as required by `README.md`. For bug fixes, verify that every new commit carries its author's `Signed-off-by` trailer before pushing or opening a pull request. Use `git log <base>..HEAD --format="%h %s%n%(trailers:key=Signed-off-by)"` to audit the branch. Pull requests should explain the issue and change, link a related issue when available, list AGS build/manual checks, and include screenshots for visible changes. Call out any new or modified binary assets.
 
 ## Configuration and Assets
 
