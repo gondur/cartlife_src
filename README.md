@@ -108,6 +108,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
     - Fixed a crash when a priority customer tried to join a full ten-person queue. Departing customers now leave the rest of the line in order, and closing the stand sends everyone in the queue away.
     - Fixed Vinny's cart marker so the map shows Collins District while the pushcart is inside Georgetown Machinery. The marker also refreshes when loading a saved game on the map.
     - Fixed register clicks that could fail a sale while the drawer was opening. Bills and coins now reuse empty slots, and an interrupted sale clears the register for the next customer.
+    - Fixed customer payments that fell short of the price or showed less cash than the register counted. Checkout uses whole cents and keeps the drawer open after a wrong amount so the player can correct it. Verified that Alice’s register upgrade shows the correct change after installation and after reloading a save.
     - See [Known Bugs](KNOWN_BUGS.md) for reproduction steps, validation results, and open reports.
 
 - #####  "Open Sores" 0.1 - 2017-06-30
