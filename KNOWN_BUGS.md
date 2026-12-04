@@ -11,7 +11,7 @@ Issue: [Combined bugs collected on Steam](https://github.com/gondur/cartlife_src
 | Cream Cheese cannot be added | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/630800447122568723/): As Vinny, a player had purchased cream cheese and carried it during sales. Accepting a customer’s request still charged for a plain bagel, and the player could not apply the cheese. A reply calls this a bug and says it would not be fixed. | Reported; current behavior and fix status unverified. |
 | Upgraded register does not make change automatically | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/846960628352578130/): A player says the upgraded register still required manual change-making, including in a new game. Replies also report too little cash in the drawer, a five-bill limit per transaction, and bills unavailable on the next transaction after timing out. | Reported; no confirmed fix. |
 | Missing change / Georgetonian papers | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/630800445757699911/): The original post broadly lists register upgrade, change, and Georgetonian problems without reproducing steps. | Reported; specific cause and fix status unclear. |
-| Change vanishes from register | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/846963165547891649/): A player says drawer change disappears while making change for a customer. A reply reports that switching denominations worked and speculates the game rejects inefficient combinations. | Reported; denomination workaround is unconfirmed and not a code fix. |
+| Change vanishes from register | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/846963165547891649/): A player says drawer change disappears while making change for a customer. A reply reports that switching denominations worked and speculates the game rejects inefficient combinations. | The reproduced slot overwrite and timeout carryover are fixed under [R1/R2](#r1r2-register-input-and-change-slots). The reported denomination workaround remains unverified. |
 | Character disappears; interaction unavailable | [Steam comment](https://steamcommunity.com/app/233390/discussions/0/630800445757699911/#c540733523835423941): A player says Su Chin disappears after Andrus enters and exits the motel office on day two, preventing progress. Another linked [comment](https://steamcommunity.com/app/233390/discussions/0/810923021692004699/#c810924134009413301) mentions being unable to talk to the woman outside while looking for Mr. Dombrovski. | Reported; current behavior and fix status unverified. |
 
 A comment in the register thread suggests waiting for the register key’s dangling animation to stop before clicking, or clicking at its final dangle. Treat this as a historical player workaround, not a verified resolution.
@@ -29,7 +29,7 @@ These comments are leads for later review, not proof that a defect remains in th
 
 ## Confirmed Project Fixes
 
-The project history documents AGS 3.4 compilation and a 32-bit color change for modern display compatibility. These are project/build improvements, not confirmed fixes for the gameplay reports above. No issue 2 report is marked fixed by the issue discussion or repository notes reviewed so far.
+The project history documents AGS 3.4 compilation and a 32-bit color change for modern display compatibility. These are project/build improvements, not confirmed fixes for the gameplay reports above. The original issue discussion leaves the gameplay reports open. Fixes verified in this checkout are listed below.
 
 ### Baseline room compilation: undefined `SetGlobalInt` (2026-12-03)
 
@@ -163,9 +163,22 @@ The strongest new evidence is about register interaction timing: both the develo
 - Player report: during the B1a playtest, occasional NPCs walked up to Vinny's open cart and stopped without opening a dialogue window. Later customers could still buy items. The silent visitors walked away when Vinny picked up the stand.
 - Status: reported. Record the NPC, location, time, and whether waiting or initiating conversation starts an order. Check whether the NPC actually joins the queue and reaches the front before linking this to the known queue defects.
 
+### R1/R2 register input and change slots
+
+- **Reproduction.** On the original scripts, click the key again while the drawer is opening. The second click can fail the order before the customer’s cash is ready. With the drawer open, lay out three $1 bills, remove the middle one, then add $5. The game overwrites the third bill and displays a $7 total against $6 in visible cash. Fill the bill slots and let patience expire. The next customer’s payment can inherit occupied slots and hide the drawer denominations.
+- **Change.** The key and drawer wait for their animations before accepting input and share one checkout check. Bills and coins fill the first empty slot, and each denomination becomes available again as soon as a slot opens. Sale initialization and exit use the same reset to clear slots, amounts, animations, and the upgraded change display. Running out of stock after a preparation mistake also stops the patience countdown. Logan uses the default drawer sprite so its checkout area is visible and clickable.
+- **Validation.** Game version `0.0.0.1` compiled and started in AGS `3.6.3.17` with the existing event-linkage warnings. Seeded engine runs covered rapid clicks during register entry, drawer opening, and the customer cash slide, simulated held input across both release gates, and opening with the key cursor. They also covered middle and last slot reuse, five bills and nine coins at capacity, mixed denominations, exact-tender coins, ignored clicks on empty slots, successful checkout, and cleanup after timeout, exhausted stock, closing the stand, and leaving the room. Andrus, Melanie, Vinny, and Logan each finished two consecutive seeded orders, first through the lock and then through the drawer. The Georgetonian shortcut, ordinary assembly, and barista serving each started a working payment.
+- **Save recovery.** An active register restored in the fixed build and completed checkout once. Saves created with the original scripts also loaded. An old save with the register open released the interrupted order, and an old idle save with stale slots started the next transaction with clean slots.
+- **Fixed** in the seeded AGS scenarios. The checklist below tracks normal play from character selection.
+
 ## Full playthrough checklist
 
 Add a checkbox here whenever a fix has a remaining check for a natural playthrough. Check a box once you see the expected behavior in normal play. Leave it open if the situation never comes up. For a failure, note the character, day and time, location, and what happened. Keep a save from just before the failure if available.
+
+### All vendors
+
+- [ ] **R1/R2 — Open the register and finish consecutive sales.** During a paid order, click rapidly or hold the button while the key, drawer, and customer cash animate. Once the drawer is ready, make change and finish the sale. Use the lock to finish one order and the drawer to finish the next. Include a Georgetonian sale, a drink served through the barista controls, and a hot dog sale as Logan. Press F2 at character selection to start Logan’s route.
+- [ ] **R2 — Reuse change slots and recover from timeout.** Fill the bill and coin rows, remove a middle bill and coin, and refill both gaps. Confirm the total matches the displayed cash. Let the customer time out with the slots full, then serve the next customer and check that the drawer denominations work again.
 
 ### Andrus
 
@@ -181,3 +194,4 @@ Add a checkbox here whenever a fix has a remaining check for a natural playthrou
 ## Future UI improvements
 
 - Add AM/PM indicators to the transit menu times so players can tell morning and evening departures apart.
+- Add Logan as the fourth vendor in the character-select carousel. Show a question mark while he is locked. Unlock him after the player finishes Andrus’s and Melanie’s playthroughs and reaches a qualifying checkpoint in Vinny’s story. Choose the Vinny checkpoint when implementing the unlock.
