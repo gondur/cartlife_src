@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed closing Melanie's inventory menu bringing Laura home while she is with Seth. The menu now respects the existing custody flag; normal school-morning placement is preserved.
     - Fixed unlimited bun eating after the last hot-dog bun. Exhausted buns now disappear from inventory, stale nonpositive stock is cleared on use, and eating a whole hot dog requires positive stock.
     - Fixed build errors that prevented the project from compiling in AGS 3.6.3.17, including a legacy room scripting setting and two script syntax errors.
     - Fixed a crash when starting preparation for a bagel with a topping on a four-item menu. The quiz now picks wrong answers from valid menu entries and cancels safely if the menu is empty.

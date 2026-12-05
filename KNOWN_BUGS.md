@@ -63,6 +63,8 @@ An isolated copy of revision `2e90c20` compiled in AGS 3.6.3.17 with existing ev
 - **Trigger.** Start Melanie at home on Saturday at 7:30 a.m. with `mel_lostcustody=true` and the tutorial over. Seth's weekend pickup sets this flag (`room2.asc:319`). House entry then places Laura offstage (`room2.asc:119`). Open and close the ordinary inventory menu.
 - **Expected.** The menu preserves Laura's scheduled absence. **Observed.** Laura stayed offstage in room 0 when the menu opened at 7:31. Closing it at 7:32 placed her in room 2 with Melanie. The custody flag stayed true. Waiting until 7:32 without opening the menu left her in room 0.
 - **Cause for this sequence.** The menu-close handler in `GlobalScript.asc:4233` checks the house and hour and unconditionally places Laura at the door. In a comparison build, guarding that assignment with the existing custody flag kept Laura offstage through opening and closing the menu.
+- **Fix and validation (2026-12-04).** The menu-close placement now requires `mel_lostcustody==false`, matching the existing house-entry guard. The complete uninstrumented project compiled in AGS 3.6.3.17 with the existing event-handler linkage warnings. An isolated diagnostic copy of the current project invoked the existing menu branch to open and close it from a seeded Saturday 7:30 a.m. absence: Laura remained in room 0 and the menu returned to its closed state. A seeded Tuesday control with custody retained placed Laura at the usual door coordinates (370, 194) after closing. Both engine checks exited successfully with explicit PASS markers. Removing only the custody guard from the same diagnostic copy reproduced Laura returning to room 2 and triggered the explicit absence assertion, confirming that the check detects the original defect. Diagnostic setup and simulated input were confined to the temporary copy (`CartLife-N2-fix` in the local temporary directory).
+- **Fixed** for the reproduced menu relocation in seeded engine scenarios. Actual pickup, save/load, and school travel remain natural-play checks below.
 - **Remaining check.** The test seeded the post-pickup flag. Play through Seth's pickup and a normal weekday school morning, including the school dialogue. The cause of a missed Saturday pickup or any other clock or school-travel discrepancy remains open.
 
 ## Additional controlled investigations (2026-12-03)
@@ -206,6 +208,11 @@ Add a checkbox here whenever a fix has a remaining check for a natural playthrou
 - [ ] **N1 — Complete the cat search after visiting the motel office.** On day two, enter and leave the office before Su Chin comes out and confirm she still makes her timed entrance. After she appears, visit the office again and confirm she is still visible and can be spoken to. Save and reload after returning, talk to Su Chin, then make another office visit while she follows Andrus. Find Mr. Glembovski and confirm Andrus can leave by the street exit.
 - [ ] **Q1 — Full queue at Franklin.** If ten customers are waiting and George approaches, he should keep walking without a crash. If he approaches again after a slot opens, he should be able to join.
 - [ ] **Q1 — Closing with a line.** Close the stand while several customers are still waiting. Everyone should walk away. Reopen and check that the next customer can order.
+
+### Melanie
+
+- [ ] **N2 — Preserve Laura's absence after Seth's pickup.** Play through Saturday pickup, then at home during the 7 a.m. hour open and close the inventory menu several times. Laura should remain with Seth. Save and reload, repeat the menu check, then leave and reenter the house and confirm she stays absent. Record the time and keep a save if pickup itself fails.
+- [ ] **N2 — Normal school morning.** On a weekday while Melanie retains custody, open and close the menu at home during the 7 a.m. hour. Laura should still be placed at the door. Speak to her and complete the normal trip to school, checking that the dialogue and travel remain available.
 
 ### Vinny
 
