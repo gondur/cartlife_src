@@ -10,7 +10,7 @@ This ledger collects historical player reports and tracks their status against t
 | --- | --- | --- |
 | Baseline AGS compilation blockers (`SetGlobalInt`, malformed string, startup brace) | Needs review | Fixed and project compilation verified; runtime startup/character selection check remains pending. |
 | B1a preparation quiz crash with four menu entries | Needs review | Fixed and seeded preparation tests passed; natural customer-driven flow remains pending. |
-| B1b purchased cream-cheese order identity/price/consumption | Unresolved | Diagnosed; no fix is recorded. |
+| B1b cream cheese order identity, price, and stock | Needs review | Fixed in seeded engine checks. Normal shopping and checkout remain to be checked. |
 | Q1 customer queue overflow and departure handling | Needs review | Fix is in the repository; natural arrival of the full-queue state remains unchecked. |
 | Vinny's cart map marker points to Franklin | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
 | Some NPCs stop at Vinny's cart without starting an order | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
@@ -53,7 +53,7 @@ Issue: [Combined bugs collected on Steam](https://github.com/gondur/cartlife_src
 
 | Bug / report | Report details | Status |
 | --- | --- | --- |
-| Cream Cheese cannot be added | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/630800447122568723/): As Vinny, a player had purchased cream cheese and carried it during sales. Accepting a customer’s request still charged for a plain bagel, and the player could not apply the cheese. A reply calls this a bug and says it would not be fixed. | Reported; current behavior and fix status unverified. |
+| Cream Cheese cannot be added | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/630800447122568723/): As Vinny, a player had purchased cream cheese and carried it during sales. Accepting a customer’s request still charged for a plain bagel, and the player could not apply the cheese. A reply calls this a bug and says it would not be fixed. | Reproduced and fixed in seeded engine checks. See [B1b](#b1b-cream-cheese-order-fix-validation). |
 | Upgraded register does not make change automatically | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/846960628352578130/): A player says the upgraded register still required manual change-making, including in a new game. Replies also report too little cash in the drawer, a five-bill limit per transaction, and bills unavailable on the next transaction after timing out. | Alice promises a change display, and the player hands back the cash. The display and purchase were verified under [R4](#r3r4-customer-tender-and-register-upgrade). The reproduced cash and timeout defects are covered by [R1/R2](#r1r2-register-input-and-change-slots) and [R3](#r3r4-customer-tender-and-register-upgrade). |
 | Missing change / Georgetonian papers | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/630800445757699911/): The original post broadly lists register upgrade, change, and Georgetonian problems without reproducing steps. | Reported; specific cause and fix status unclear. |
 | Change vanishes from register | [Steam discussion](https://steamcommunity.com/app/233390/discussions/0/846963165547891649/): A player says drawer change disappears while making change for a customer. A reply reports that switching denominations worked and speculates the game rejects inefficient combinations. | The reproduced slot overwrite and timeout carryover are fixed under [R1/R2](#r1r2-register-input-and-change-slots). The reported denomination workaround remains unverified. |
@@ -259,6 +259,13 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation.** The complete uninstrumented project compiled in AGS 3.6.3.17 with existing event-linkage warnings. An isolated Windows engine probe ran both conversations for each officer with an accepted Americano, a refused Americano, and an accepted random fallback when Americano was absent (12 cases). It seeded the menu and queue, forced the random selection where applicable, and skipped dialogue waits. The baseline opened preparation with the buyer gone in all four accepted Americano cases. The fixed build passed all 12 checks for preparation, the countdown, buyer and queue state, and cup stock.
 - **Fixed** in the seeded engine scenarios. The full playthrough checklist tracks the same orders through normal play.
 
+### B1b cream cheese order fix validation
+
+- **Reproduction.** As Vinny, offer a $1 plain bagel with $0.50 cream cheese and have Toney accept it with only purchased cheese in stock. The original order script opens preparation for a $1 plain bagel. The homemade branch named the topping but kept the plain price and could deduct cheese at both acceptance and checkout.
+- **Change.** Every accepted cream cheese order uses the correct preparation answer and carries the agreed total into the register and accounting. Completed sales use one bagel and one portion of cheese, choosing homemade first when both are stocked. Availability uses actual portion counts, including when an empty container is still in inventory. Price displays and the income log format the agreed amount from whole cents.
+- **Validation.** AGS 3.6.3.17 compiled the full project with existing event linkage warnings. An isolated Windows engine run seeded Toney and a four item menu, then called the order, quiz, assembly, and register handlers. The original order script failed the first case by opening preparation for a plain bagel. The fixed build passed 11 cases covering purchased and homemade stock, the last portion, free and paid toppings, expensive offers, plain fallback, cancellation at the register, and nonpositive legacy quantities. Assertions covered the quiz, displayed register price, payment, sale notification, income log, and inventory. The probe skipped dialogue waits and the conversation after checkout, and set the correct change directly before submitting it.
+- **Fixed** in the seeded engine cases. Verify the shopping, register input, stock exhaustion, and save/load flow through normal play using the checklist below.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -278,6 +285,7 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 ### Vinny
 
 - [ ] **B1a — Natural preparation quiz flow.** With exactly four entries on the menu, accept cream cheese and PB+J orders and verify the choices fit and advance to assembly. Seeded preparation tests passed; normal customer-driven flow remains to be checked.
+- [ ] **B1b — Cream cheese from purchase through checkout.** As Vinny, buy cream cheese, set Plain Bagel to $1 and the topping to $0.50, and serve a customer who accepts it. Verify the quiz says “Cream Cheese,” the register and income log show $1.50, and checkout uses one bagel and one portion. Repeat with homemade cheese while both sources are stocked. Save and reload with one portion left, sell it, and verify the next customer falls back to a plain bagel when both stocks run out. Repeat with a free topping, a declined surcharge, and an order that times out before checkout. A declined topping or timeout should leave cheese stock unchanged.
 - [ ] **R4 — Natural Alice register-upgrade flow.** Buy the battery and register, then verify change hint during a sale, after a wrong answer, after timeout, and after save/reload. Seeded tests validated the purchase and display behavior.
 
 ## Future UI improvements

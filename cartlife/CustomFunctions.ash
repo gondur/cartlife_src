@@ -79,6 +79,7 @@ import function sellCocoa(this Character*);
 import function sellCrest(this Character*);
 import function sellRinse(this Character*);
 import function sellMilk(this Character*);
+import String FormatSaleCents(int cents);
 import function sellBagel_Plain(this Character*);
 import function sellGeorgetonian(this Character*);
 
