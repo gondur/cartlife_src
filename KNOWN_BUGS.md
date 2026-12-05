@@ -41,7 +41,7 @@ This ledger collects historical player reports and tracks their status against t
 | C1 “The Three” crash report | Unresolved | Seeded milk-order checks passed, but the historical crash remains unresolved. |
 | M1 character scaling anomaly | Unresolved | Giant appearance was not reproduced; no fix is recorded. |
 | T1 tutorial continuation/timer behavior | Unresolved | Seeded tests did not establish the reported passerby failure; no fix is recorded. |
-| U2 gray sale button still active | Unresolved | Diagnosed in a seeded state; no fix is recorded. |
+| U2 gray sale button still active | Needs review | Sale option state now controls button input and the click handler checks the option; AGS 3.6.3.17 compiles successfully, while normal UI verification remains pending. |
 | U3 menu selection / fifteenth menu entry | Unresolved | Maximum selection index was observed; normal reachability remains unchecked and no fix is recorded. |
 | Saturday school pickup inconsistency | Unresolved | Historical report; the N2 fix covers menu-close relocation only, not this schedule issue. |
 | Product/content reports (hot dogs, blueberries, nutmeg) | Unresolved | Scope and cause remain unclear; no fix is recorded. |
@@ -127,7 +127,7 @@ Revision `2e90c20`, AGS editor/Windows engine 3.6.3.17. Full diagnostic builds c
 | F1 bun exhaustion | Eating from quantity 1 left quantity 0 and its token. Another use produced -1 and incremented eaten count a second time. |
 | H1 hot-dog refusal | Originally, sauerkraut refusal and plain fallback both removed the buyer and opened preparation. Fixed and verified in the [H1 validation](#h1-hot-dog-refusal-and-plain-fallback) below. |
 | Q1 full queue crash | With `queposition=10`, George's priority property admitted him beyond a ten-entry queue and crashed at `GlobalScript.asc:2966`, index 10 outside 0–9. A three-entry control admitted him safely. Natural arrival of that exact full state still requires a normal-game regression. |
-| U2 gray sale button | With sale option 3 off, button sprite was 6779, Enabled/Clickable remained true, and its handler reached `Genericbuy`. |
+| U2 gray sale button | With sale option 3 off, button sprite was 6779, Enabled/Clickable remained true, and its handler reached `Genericbuy`. The fix now disables both input properties when the option is off and guards the click handler. |
 | C1 cleanup traversal | Register lock animation stayed active after `button_anim_killer`. Resetting the inner control index for each GUI in a comparison stopped it. A separate probe started 562 button animations on 3.6.3.17 successfully. Historical animation-limit crash remains unverified. |
 | C1 The Three | The original [Steam report](https://steamcommunity.com/app/233390/discussions/0/810919057059750128/) refers to “the three”. This likely identifies the named customer group. Seeded two/three-unit milk orders and direct checkouts completed with expected depletion. Historical crash remains unresolved. |
 | C1 shop closure | Andrus closed successfully with an empty queue and one approaching queued customer. Historical fatality remains unverified. |
@@ -266,9 +266,18 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation.** AGS 3.6.3.17 compiled the full project with existing event linkage warnings. An isolated Windows engine run seeded Toney and a four item menu, then called the order, quiz, assembly, and register handlers. The original order script failed the first case by opening preparation for a plain bagel. The fixed build passed 11 cases covering purchased and homemade stock, the last portion, free and paid toppings, expensive offers, plain fallback, cancellation at the register, and nonpositive legacy quantities. Assertions covered the quiz, displayed register price, payment, sale notification, income log, and inventory. The probe skipped dialogue waits and the conversation after checkout, and set the correct change directly before submitting it.
 - **Fixed** in the seeded engine cases. Verify the shopping, register input, stock exhaustion, and save/load flow through normal play using the checklist below.
 
+## U2 gray sale button fix
+
+- **Change.** `BuyorTalk()` now enables the sale button only when option 3 is on; `tbSale_OnClick` also checks the option before starting sale dialogue.
+- **Validation.** The full project compiled successfully in AGS 3.6.3.17 with existing event-linkage warnings. Normal UI checks remain pending.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
+
+### Buy or Talk menu
+
+- [ ] **U2 — Disabled sale button.** Trigger the Buy or Talk menu with sale option 3 off. Confirm the button is gray, cannot be clicked, and does not open the sale dialogue. Repeat with sale option 3 on and confirm the sale action works. The code now sets Enabled/Clickable with the option and guards the handler; normal UI verification remains pending.
 
 ### All vendors
 
