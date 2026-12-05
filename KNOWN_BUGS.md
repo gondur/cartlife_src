@@ -42,7 +42,7 @@ This ledger collects historical player reports and tracks their status against t
 | M1 character scaling anomaly | Unresolved | Giant appearance was not reproduced; no fix is recorded. |
 | T1 tutorial continuation/timer behavior | Unresolved | Seeded tests did not establish the reported passerby failure; no fix is recorded. |
 | U2 gray sale button still active | Needs review | Sale option state now controls button input and the click handler checks the option; AGS 3.6.3.17 compiles successfully, while normal UI verification remains pending. |
-| U3 menu selection / fifteenth menu entry | Unresolved | Maximum selection index was observed; normal reachability remains unchecked and no fix is recorded. |
+| U3 menu selection and price panel beyond 14 entries | Needs review | All 18 entries were reachable in seeded AGS checks. Acquisition and customer checkout through normal play remain pending. |
 | Saturday school pickup inconsistency | Unresolved | Historical report; the N2 fix covers menu-close relocation only, not this schedule issue. |
 | Product/content reports (hot dogs, blueberries, nutmeg) | Unresolved | Scope and cause remain unclear; no fix is recorded. |
 | Vinny unlock and other smaller UI/state anomalies | Unresolved | Historical anecdotal findings; no fixes are recorded. |
@@ -278,6 +278,13 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Change.** `BuyorTalk()` now enables the sale button only when option 3 is on; `tbSale_OnClick` also checks the option before starting sale dialogue.
 - **Validation.** The full project compiled successfully in AGS 3.6.3.17 with existing event-linkage warnings. Normal UI checks remain pending.
 
+## U3 menu selection and price panel (2026-12-05)
+
+- **Reproduction.** In game version `0.0.0.1`, stock enough products for at least 15 menu entries. The original random customer selection never reaches the fifteenth entry and the price panel has no way to show entries beyond 14. An empty or shrinking menu can also leave the old selection outside the list.
+- **Change.** Random orders use the full list of stocked items, and dispatch checks that the selected entry still exists. The price panel reuses its existing buttons to show a second page when more than 14 items are stocked. Specialty bagels appear on the menu without a price slider and are removed when their own batch runs out.
+- **Validation.** The full project compiled in AGS 3.6.3.17 with existing event-linkage warnings. An isolated Windows engine run seeded stock, equipment, and the three entries normally added by shopping. The game's inventory update produced all 18 entries. In 1,000 draws the engine selected each entry, and dispatch sent the final specialty bagel to its order handler with the expected price. The probe invoked both page buttons and opened the price panel for an editable product in position 18. It also checked depletion, the return to one page at 14 items, and safe dispatch with zero or one item. All assertions passed. Normal acquisition and completed customer sales remain on the checklist.
+- **Comparison and existing saves.** Restoring the original selection cap in the diagnostic build failed the 18-entry coverage check. A save created by a diagnostic build of the previous revision loaded in a diagnostic build of the fix and retained its wallet balance.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -288,6 +295,7 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 
 ### All vendors
 
+- [ ] **U3 — Price menu paging and customer selection.** Stock 15 or more products through normal shopping, equipment purchases, and baking. Open the price panel, move between pages, and open an editable item on page two. Complete a customer order for a product beyond the first 14. Sell out of a specialty batch and verify its row disappears, paging goes away when the menu drops to 14 products, and save/reload preserves the available products. A seeded AGS run passed selection, dispatch, paging, and depletion checks.
 - [ ] **H1 — Refuse a topping and complete a plain fallback sale.** As Logan (F2 at character selection), set a topping price high enough to provoke refusal. A customer who declines the order should leave without opening preparation or consuming stock, and the next customer should greet normally. A customer who chooses a plain hot dog should stay queued, prepare at the base price, and complete checkout once. Include an unavailable topping and sauerkraut's plain fallback. Seeded engine checks covered negotiation, queue state, and preparation entry; normal input and completed checkout remain to be checked.
 - [ ] **H1 — Match Logan’s topping quote and register price.** Set a hot dog to $1 and chili to $0.01 in the price menu. Confirm an accepted Chili Dog quotes the one-cent surcharge and rings up at $1.01. Set chili and jalapenos to $0.25 each, set the other toppings to free, and verify a customer who accepts an Everything Dog sees $1.50 in the dialogue, at checkout, and in the income log. Repeat with a paid sauerkraut offer and confirm it is charged and used only when accepted. Seeded checks passed. Verify with normal customer arrivals and register input.
 - [ ] **F1 — Normal hot-dog sale stock flow.** As Logan (F2 at character selection), buy buns and complete plain and topped hot-dog sales. Each completed dog should consume one bun and one hot dog. Save and reload with one bun left, sell it, and confirm the bun item disappears and another hot-dog order is unavailable. Buy more buns and confirm sales resume. Refused and cancelled orders should leave stock unchanged. Seeded engine checks covered all seven checkout variants and last-bun cleanup; normal input, restocking, save/load, and the next order remain to be checked.
