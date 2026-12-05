@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Added missing buttermilk stock to the Superstore, enabling its existing $4.88 carton purchase. Store entry restores the stock for existing saves without adding duplicate entries.
     - Fixed closing Melanie's inventory menu bringing Laura home while she is with Seth. The menu now respects the existing custody flag; normal school-morning placement is preserved.
     - Fixed unlimited bun eating after the last hot-dog bun. Exhausted buns now disappear from inventory, stale nonpositive stock is cleared on use, and eating a whole hot dog requires positive stock.
     - Fixed build errors that prevented the project from compiling in AGS 3.6.3.17, including a legacy room scripting setting and two script syntax errors.

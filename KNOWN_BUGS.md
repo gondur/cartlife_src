@@ -150,7 +150,9 @@ The strongest new evidence is about register interaction timing: both the develo
 
 - Report: while shopping as Vinny, buttermilk was missing at the Superstore. To verify, open its Ingredients tab and scroll through the stock.
 - Source evidence: room 21 displays Jenny's ingredient inventory. Startup adds milk and cream to it but does not add buttermilk. The buttermilk purchase handler nevertheless defines a $4.88 price for room 21. Bigby and Organique explicitly stock buttermilk.
-- Status: source mismatch confirmed. Confirm intended Superstore availability before adding stock or removing the unused price. Whether the Superstore was meant to sell it remains open.
+- Change (2026-12-04): room 21 now adds buttermilk to Jenny's stock if it is missing on entry, making the existing $4.88 purchase path available. The guard applies to existing saves as well as new games and avoids adding duplicate stock tokens. This restores availability using the already-defined store price.
+- Validation: the complete uninstrumented project compiled in AGS 3.6.3.17 with existing event-handler linkage warnings. An isolated diagnostic copy entered room 21 with the original missing stock, checked that Jenny had one buttermilk stock item, called the existing look and purchase handlers, and asserted a $4.88 price, ten units granted, the player's buttermilk inventory item, and a balance of $15.12 from $20.00. The Windows engine reached the explicit `BUTTERMILK PROBE PASS` marker. Diagnostic edits were confined to the copy. Normal shopping GUI input, reentry, and loading a real older save remain playthrough checks.
+- **Fixed** for stock availability and the purchase-handler flow in the seeded engine scenario.
 
 ### Vinny's map points to Franklin while his cart is in Alice's shop
 
@@ -215,6 +217,8 @@ Add a checkbox here whenever a fix has a remaining check for a natural playthrou
 - [ ] **N2 — Normal school morning.** On a weekday while Melanie retains custody, open and close the menu at home during the 7 a.m. hour. Laura should still be placed at the door. Speak to her and complete the normal trip to school, checking that the dialogue and travel remain available.
 
 ### Vinny
+
+- [ ] **Superstore buttermilk.** Open the Ingredients tab and scroll to buttermilk. Buy a carton for $4.88 and confirm ten units are added and the wallet is charged once. Leave and return and check that the stock entry appears once. Load an older save with missing Superstore buttermilk, enter the store, and repeat the shopping check.
 
 - [ ] **B1a — Cream cheese quiz.** With exactly four entries on the menu, accept a cream cheese order and start preparation. All four answers should fit in their rows. Pick “Cream Cheese” and finish the sale.
 - [ ] **B1a — PB+J quiz.** If a PB+J order comes up, check that “PB+J Bagel” fits on one row and that picking it advances to assembly.
