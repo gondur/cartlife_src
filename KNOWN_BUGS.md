@@ -2,6 +2,51 @@
 
 This ledger collects historical player reports and tracks their status against this checkout. Historical reports remain unverified unless a reproduction and validation are recorded here. The [controlled gameplay diagnoses](#controlled-gameplay-diagnoses-2026-12-03) record the exact conditions reproduced for Su Chin and Laura; later sections record fixes and remaining natural-play checks.
 
+## Bug status summary
+
+**Unresolved** means no fix has been made; diagnosis or documentation alone does not change this status. **Needs review** means a fix is in the repository, but a full manual playthrough check is still pending. **Verified** means the fix has passed that manual playthrough check. Seeded engine probes and compilation are recorded below, but do not by themselves complete the manual review.
+
+| Bug | Status | Notes |
+| --- | --- | --- |
+| Baseline AGS compilation blockers (`SetGlobalInt`, malformed string, startup brace) | Needs review | Fixed and project compilation verified; runtime startup/character selection check remains pending. |
+| B1a preparation quiz crash with four menu entries | Needs review | Fixed and seeded preparation tests passed; natural customer-driven flow remains pending. |
+| B1b purchased cream-cheese order identity/price/consumption | Unresolved | Diagnosed; no fix is recorded. |
+| Q1 customer queue overflow and departure handling | Needs review | Fix is in the repository; natural arrival of the full-queue state remains unchecked. |
+| Vinny's cart map marker points to Franklin | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
+| Some NPCs stop at Vinny's cart without starting an order | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
+| Superstore buttermilk stock does not match its price | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
+| R1/R2 register key input, change slot overwrite, and timeout carryover | Needs review | Fixes are in the repository; natural register use and save/reload checks remain pending. |
+| R3/R4 register tender/change display and upgrade behavior | Needs review | Fix is in the repository; natural Alice upgrade and transaction flow remains pending. |
+| N1 Su Chin disappears during the cat search | Needs review | Fixed in seeded engine scenarios; natural cat-search playthrough remains pending. |
+| N2 Laura returns home during weekend absence after menu close | Needs review | Fixed in seeded engine scenarios; natural pickup, save/load, and school travel checks remain pending. |
+| F1 eating exhausted hot-dog buns | Needs review | Fixed in seeded engine checks; purchase and loaded-save inventory flow remains pending. |
+| F1 hot-dog sales do not consume buns | Needs review | Fixed in seeded checkout scenarios; natural checkout, restocking, and save/load checks remain pending. |
+| H1 hot-dog refusal and plain-fallback queue handling | Needs review | Fixed in seeded scenarios; normal negotiation and completed checkout remain pending. |
+| Melanie Americano preparation after an officer leaves | Needs review | Fixed in seeded engine scenarios; normal customer flow remains pending. |
+| H1 one-cent topping quotes and Everything Dog pricing | Unresolved | Identified as separate findings; no fix is recorded. |
+| Georgetonian papers, other reported missing change, and denomination workaround | Unresolved | Historical reports or workaround only; no verified fix for these symptoms is recorded. |
+| Separate Mr. Dombrovski interaction report | Unresolved | Historical report remains unverified and has no recorded fix. |
+| `Kyam.sellRandom()` possible issue | Unresolved | Source comment lead only; not reproduced or fixed. |
+| “Fatality” source comment issue | Unresolved | Source comment says it seemed fixed historically, but current behavior is unverified and no fix is established in this ledger. |
+| Basilica character-not-in-room report | Unresolved | A guard exists in source, but resolution is unverified. |
+| Bramford askabout behavior | Unresolved | Debug comment lead only; not reproduced or fixed. |
+| Register key-jangling timing failure | Unresolved | Developer-confirmed workaround is documented; no fix is recorded. |
+| Tutorial broken after speaking to a passerby | Unresolved | Historical report; no fix is recorded. |
+| Movement stuck at screen boundary | Unresolved | Historical report; no fix is recorded. |
+| Cream-cheese preparation instructions / unavailable bagel ingredients | Unresolved | Historical reports with unclear cause; no fix is recorded. |
+| Occasional scripting error / unspecified second-day game-ending behavior | Unresolved | Reports lack actionable reproduction details; no fix is recorded. |
+| Register negative balance, failed opening, blocked transaction, and cash/save corruption reports | Unresolved | Historical reports beyond the specific R1–R4 reproduced fixes remain unresolved or unverified. |
+| Register-related crash serving three customers; inconsistent daughter state | Unresolved | Historical reports; no fix is recorded for these specific symptoms. |
+| C1 register animation cleanup / `too_many_active_buttons` reports | Unresolved | Cleanup behavior was investigated, but historical crash was not reproduced or confirmed fixed. |
+| C1 “The Three” crash report | Unresolved | Seeded milk-order checks passed, but the historical crash remains unresolved. |
+| M1 character scaling anomaly | Unresolved | Giant appearance was not reproduced; no fix is recorded. |
+| T1 tutorial continuation/timer behavior | Unresolved | Seeded tests did not establish the reported passerby failure; no fix is recorded. |
+| U2 gray sale button still active | Unresolved | Diagnosed in a seeded state; no fix is recorded. |
+| U3 menu selection / fifteenth menu entry | Unresolved | Maximum selection index was observed; normal reachability remains unchecked and no fix is recorded. |
+| Saturday school pickup inconsistency | Unresolved | Historical report; the N2 fix covers menu-close relocation only, not this schedule issue. |
+| Product/content reports (hot dogs, blueberries, nutmeg) | Unresolved | Scope and cause remain unclear; no fix is recorded. |
+| Vinny unlock and other smaller UI/state anomalies | Unresolved | Historical anecdotal findings; no fixes are recorded. |
+
 ## Reports from GitHub Issue 2
 
 Issue: [Combined bugs collected on Steam](https://github.com/gondur/cartlife_src/issues/2) (still open when reviewed). The issue links the reports below. Its commenter asks for individual, detailed bug reports; no fix is recorded there.
