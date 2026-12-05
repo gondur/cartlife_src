@@ -104,7 +104,7 @@ Search reviewed: [Steam discussions search for “bug”](https://steamcommunity
 | Register-related crash and inconsistent character state | [Register Bugs](https://steamcommunity.com/app/233390/discussions/0/810919057059750128/): Search excerpts report a crash while serving something to three customers as Melanie and a daughter appearing to be at the ex-husband’s home while still available to take to school. | Historical reports from a reply; steps and fix status unknown. |
 | Second-day game-ending behavior | [Worth it?](https://steamcommunity.com/app/233390/discussions/0/810924134009675181/): A player says three attempts each ended in a game-ending bug before getting through the second day, without describing which bug. | Historical, unspecified report; not independently actionable yet. |
 | Save state damaged by register bug | [What happened?](https://steamcommunity.com/app/233390/discussions/0/522730075460335396/): A search-result reply says a character save was “completely screwed” due to a cash-register bug; no steps are shown in the excerpt. | Historical report; exact corruption and recovery status unknown. |
-| Hotdog bun quantity exploit | [I get drawn in too easy…](https://steamcommunity.com/app/233390/discussions/0/810920513823056704/): A reply says eating hotdog buns gave unlimited buns, describing it as one bug encountered in an otherwise completed Andrus playthrough. | Historical exploit report; fix status unknown. |
+| Hotdog bun quantity exploit | [I get drawn in too easy…](https://steamcommunity.com/app/233390/discussions/0/810920513823056704/): A reply says eating hotdog buns gave unlimited buns, describing it as one bug encountered in an otherwise completed Andrus playthrough. | Eating exploit fixed in seeded AGS 3.6.3.17 checks; see F1 bun exhaustion below. |
 
 A separate register report, [What the bloody hell?](https://steamcommunity.com/app/233390/discussions/0/810920325486980993/), has a search-result reply advising players to wait until the key stops jangling before clicking. This agrees with the workaround already recorded above; it does not establish a code fix. The broader search contains many general complaints and duplicate replies without new reproducible details, so they are not listed as separate defects here.
 
@@ -182,6 +182,13 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Older save recovery.** A save made on the previous revision with the mismatched $7 payment loaded, released the interrupted order, and kept the installed upgrade and wallet balance. The following sale completed with fresh cash.
 - **R3 fixed and R4 display verified** in seeded AGS scenarios. The checklist below tracks normal play from character selection.
 
+### F1 bun exhaustion while eating (2026-12-04)
+
+- **Reproduction.** With one bun and its inventory item, eat it and invoke the eating action again. The original handler leaves the item after the first use and then reduces stock to -1 while increasing the eaten count again.
+- **Change.** Bun eating requires positive stock. Exhaustion removes all bun inventory tokens and clamps nonpositive stock to zero, including stale stock from older saves when used. Eating a whole hot dog also requires positive bun and hot-dog stock and clears the bun item after using the last bun. Concise script comments explain the guards and cleanup.
+- **Validation.** The full project compiled in AGS 3.6.3.17 with existing event-handler linkage warnings. An isolated Windows engine probe invoked the eating handler with one bun, retried at zero, used a stale item at -1, replenished to 16 buns, and ate a whole hot dog with one bun. Assertions checked quantities, inventory tokens, eaten counters, and unchanged nutrition on retry. All passed and the engine reached the explicit `BUN PROBE PASS` marker. The uninstrumented project compiled successfully before the diagnostic probe was added to its isolated copy.
+- **Fixed** for eating in the seeded scenarios. Restocking was seeded rather than purchased, and older-save values were seeded rather than loaded from a save. Normal inventory input and save/load remain on the checklist. The separate F1 finding that successful hot-dog sales omit bun consumption remains open; this change does not close it.
+
 ## Full playthrough checklist
 
 Add a checkbox here whenever a fix has a remaining check for a natural playthrough. Check a box once you see the expected behavior in normal play. Leave it open if the situation never comes up. For a failure, note the character, day and time, location, and what happened. Keep a save from just before the failure if available.
@@ -193,6 +200,8 @@ Add a checkbox here whenever a fix has a remaining check for a natural playthrou
 - [ ] **R3 — Match the payment and make change.** Try an exact or rounded payment on a cent-priced item. Count the displayed cash, remove it to reach zero, and lay out the correct change. As Melanie, try a higher-priced coffee such as $6.25 if a customer accepts it. Submit too much change. Check that the warning leaves the drawer open with the same cash, then right-click the excess and resubmit. Complete the sale and check the income list for one sale entry. Include a paid Georgetonian and a drink served through the barista controls. Try a free item and confirm it skips the drawer.
 
 ### Andrus
+
+- [ ] **F1 — Exhaust buns by eating.** Buy buns, eat down to the last one, save and reload, then eat it. The bun item should disappear. Further eating must not grant nutrition or drive stock below zero. Buy another box and confirm eating works again. Also eat a whole hot dog with one bun and confirm the bun item disappears.
 
 - [ ] **N1 — Complete the cat search after visiting the motel office.** On day two, enter and leave the office before Su Chin comes out and confirm she still makes her timed entrance. After she appears, visit the office again and confirm she is still visible and can be spoken to. Save and reload after returning, talk to Su Chin, then make another office visit while she follows Andrus. Find Mr. Glembovski and confirm Andrus can leave by the street exit.
 - [ ] **Q1 — Full queue at Franklin.** If ten customers are waiting and George approaches, he should keep walking without a crash. If he approaches again after a slot opens, he should be able to join.
@@ -208,4 +217,15 @@ Add a checkbox here whenever a fix has a remaining check for a natural playthrou
 ## Future UI improvements
 
 - Add AM/PM indicators to the transit menu times so players can tell morning and evening departures apart.
-- Add Logan as the fourth vendor in the character-select carousel. Show a question mark while he is locked. Unlock him after the player finishes Andrus’s and Melanie’s playthroughs and reaches a qualifying checkpoint in Vinny’s story. Choose the Vinny checkpoint when implementing the unlock.
+- Consider adding Logan as the fourth vendor in the character-select carousel, with a question mark while locked. One earlier idea was to unlock him after Andrus's and Melanie's playthroughs and a qualifying Vinny checkpoint; the unlock structure remains undecided (see the Logan campaign epic below).
+
+## Future development
+
+### Logan campaign restoration
+
+- **Status:** Deferred, post-stabilization expansion. Keep this work outside active bug-fixing sprints until the existing game, original campaigns, and save system are sufficiently stable.
+- **Preservation and research:** Inventory and preserve surviving original AGS scripts, rooms, sprites, animations, dialogue, and other Logan assets before changing them. Record what is restored from original material separately from newly authored content, and investigate the surviving implementation before deciding what is missing.
+- **Gameplay and integration:** Restore, complete, and test Logan's F2-accessible route, including hot dog supplies, preparation and sales, cart purchasing and upgrades, dialogue, dreams, his home, and character selection, save, load, and continue behavior. Test normal play and campaign outcomes alongside the existing vendors.
+- **Story and progression:** Develop his campaign around his former advertising career, caring for his sick father, and running his hot dog business. Create events, objectives, consequences, and endings that balance these responsibilities and fit Hofmeier's grounded, understated tone. Distinguish documented original ideas from new interpretations; do not assume the surviving campaign is complete.
+- **Character unlocks:** One proposed future structure would unlock Vinny by completing Logan's story. This is an open proposal, not a decision; reconcile it with the earlier Logan unlock idea above before implementation. Consider an optional classic compatibility mode that retains the original character-selection behavior.
+- **References:** Hofmeier's [2013 interview](https://brindlebrothers.blogspot.com/2013/03/pulling-off-psychic-kiss-conversation.html) describes Logan's cut backstory. The original source includes the [F2 selection shortcut](https://github.com/gondur/cartlife_src/blob/master/cartlife/room1.asc) and [global scripts](https://github.com/gondur/cartlife_src/blob/master/cartlife/GlobalScript.asc); inventory and verify the actual project assets during research.
