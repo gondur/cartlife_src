@@ -31,7 +31,7 @@ This ledger collects historical player reports and tracks their status against t
 | Basilica character-not-in-room report | Unresolved | A guard exists in source, but resolution is unverified. |
 | Bramford askabout behavior | Unresolved | Debug comment lead only; not reproduced or fixed. |
 | Register key-jangling timing failure | Unresolved | Developer-confirmed workaround is documented; no fix is recorded. |
-| Tutorial broken after speaking to a passerby | Unresolved | Historical report; no fix is recorded. |
+| Historical report of a broken tutorial after speaking to a passerby | Unresolved | The speaker mix-up was reproduced and fixed under T1. The report does not specify where progress stopped. |
 | Movement stuck at screen boundary | Unresolved | Historical report; no fix is recorded. |
 | Cream-cheese preparation instructions / unavailable bagel ingredients | Unresolved | Historical reports with unclear cause; no fix is recorded. |
 | Occasional scripting error / unspecified second-day game-ending behavior | Unresolved | Reports lack actionable reproduction details; no fix is recorded. |
@@ -40,7 +40,7 @@ This ledger collects historical player reports and tracks their status against t
 | C1 register animation cleanup / `too_many_active_buttons` reports | Unresolved | Cleanup behavior was investigated, but historical crash was not reproduced or confirmed fixed. |
 | C1 “The Three” crash report | Unresolved | Seeded milk-order checks passed, but the historical crash remains unresolved. |
 | M1 character scaling anomaly | Unresolved | Giant appearance was not reproduced; no fix is recorded. |
-| T1 tutorial continuation/timer behavior | Unresolved | Seeded tests did not establish the reported passerby failure; no fix is recorded. |
+| T1 Andrus tutorial uses the last passerby's speaker | Needs review | Timothy now delivers the reminder and price feedback after a street conversation. Seeded AGS checks passed. |
 | U2 gray sale button still active | Needs review | Sale option state now controls button input and the click handler checks the option; AGS 3.6.3.17 compiles successfully, while normal UI verification remains pending. |
 | U3 menu selection and price panel beyond 14 entries | Needs review | All 18 entries were reachable in seeded AGS checks. Acquisition and customer checkout through normal play remain pending. |
 | Saturday school pickup inconsistency | Unresolved | Historical report; the N2 fix covers menu-close relocation only, not this schedule issue. |
@@ -143,7 +143,7 @@ Search reviewed: [Steam discussions search for “bug”](https://steamcommunity
 
 | Report | Details from search result or thread | Status |
 | --- | --- | --- |
-| Tutorial can be broken by speaking to a passerby | [Unofficial bugs list](https://steamcommunity.com/app/233390/discussions/0/810919057069154448/): A player says that, during the tutorial prompt to open the menu, speaking with a random person first can break the tutorial. The excerpt calls a second issue game-breaking but does not identify it. | Historical report; reproduction and fix status unknown. |
+| Tutorial can be broken by speaking to a passerby | [Unofficial bugs list](https://steamcommunity.com/app/233390/discussions/0/810919057069154448/): A player says that, during the tutorial prompt to open the menu, speaking with a random person first can break the tutorial. The excerpt calls a second issue game-breaking but does not identify it. | [T1](#t1-andrus-tutorial-speaker-after-a-passerby-conversation) covers the reproduced speaker mix-up. A progression block remains unverified. |
 | Movement becomes stuck at a screen boundary | [So many bugs!](https://steamcommunity.com/app/233390/discussions/0/846955554656150061/): A player reports that in some areas, walking too far right prevents walking left again. The same excerpt mentions a “specials bug” without details. | Historical report; current behavior unknown. |
 | Cream-cheese preparation and bagel ingredients | [Question and Bugs?](https://steamcommunity.com/app/233390/discussions/0/810919057070089761/): A player cannot find a blend action while trying to make cream cheese. [How can I make blueberry bagels?](https://steamcommunity.com/app/233390/discussions/0/810919691012545470/) has a reply claiming blueberries, garlic, and cheddar were unavailable for sale. These may be missing instructions or content as well as bugs. | Reports; cause and fix status unknown. |
 | Occasional scripting error | [A wonderful game that is hampered by bugs](https://steamcommunity.com/app/233390/discussions/0/810919691027327302/): A player says the game occasionally stops working due to a scripting error; no error text or steps are included in the excerpt. | Historical report; details and fix status unknown. |
@@ -285,6 +285,13 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation.** The full project compiled in AGS 3.6.3.17 with existing event-linkage warnings. An isolated Windows engine run seeded stock, equipment, and the three entries normally added by shopping. The game's inventory update produced all 18 entries. In 1,000 draws the engine selected each entry, and dispatch sent the final specialty bagel to its order handler with the expected price. The probe invoked both page buttons and opened the price panel for an editable product in position 18. It also checked depletion, the return to one page at 14 items, and safe dispatch with zero or one item. All assertions passed. Normal acquisition and completed customer sales remain on the checklist.
 - **Comparison and existing saves.** Restoring the original selection cap in the diagnostic build failed the 18-entry coverage check. A save created by a diagnostic build of the previous revision loaded in a diagnostic build of the fix and retained its wallet balance.
 
+## T1 Andrus tutorial speaker after a passerby conversation
+
+- **Reproduction.** In game version `0.0.0.1`, reach Andrus's first price menu prompt on Franklin Avenue. Speak to Bramford and end the conversation. Ask for the reminder at the stand, or open the menu, set the paper price to $1, and close it. In the original script Bramford delivers the reminder and appears as the Janitor during the price feedback. Timothy should deliver both.
+- **Change.** The reminder and the pricing lesson each select Timothy before they use the shared dialogue code, which otherwise keeps the speaker from the last conversation.
+- **Validation.** AGS 3.6.3.17 compiled the full project with existing event linkage warnings. Isolated Windows engine runs started at a seeded checkpoint, exercised Bramford's conversation and the menu handlers, and used slider-derived prices. The baseline used Bramford for both parts. The fixed build used Timothy with or without an interruption, offered a retry at $0.40 and $2.00, and awarded one Franklin permit and advanced the plot to stage 3 after accepting $1. The probe simulated input and shortened dialogue waits.
+- **Status.** The speaker mix-up is fixed in the seeded scenarios. Normal play from character selection through the first sale remains on the checklist.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -302,6 +309,10 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 - [ ] **F1 — Normal bun inventory flow.** Buy buns, eat down to the last one, save and reload, then eat it. Further eating must not grant nutrition or drive stock below zero. Buy another box and confirm eating works again. Also eat a whole hot dog with one bun and confirm the bun item disappears. Seeded tests covered eating and exhaustion, but used seeded stock rather than a purchase or loaded save.
 - [ ] **N1 — Natural cat-search playthrough.** On day two, visit the motel office before Su Chin comes out and again after she appears; verify her conversation and cat-search progression, including after save/reload. Seeded engine scenarios verified the sequence and recovery from a missing-character save.
 - [ ] **N2 — Natural custody and school schedule.** Play through Seth's Saturday pickup, verify Laura remains away after opening/closing the inventory, then save/reload and reenter the house. On a weekday with custody, verify menu close places Laura at the door and complete the school dialogue/trip. Seeded tests verified menu placement from set custody states, not the pickup or full travel sequence.
+
+### Andrus
+
+- [ ] **T1 — Resume the tutorial after a passerby conversation.** Start a new game as Andrus and stock the newspaper stand. When Timothy prompts you to open the menu, speak to Bramford or another nearby character and end the conversation. Ask for the reminder at the stand, then open the menu, set the paper price, and close it. Timothy should deliver both the reminder and the feedback. Try a low or high price first and confirm the menu can be reopened. Correct the price to $1, receive the Franklin permit, continue to the motel, and complete the first newspaper sale.
 
 ### Melanie
 

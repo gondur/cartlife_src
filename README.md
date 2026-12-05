@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed a passerby taking over Timothy's dialogue in Andrus's tutorial. Timothy now gives the newspaper pricing reminder and feedback after a street conversation.
     - Fixed random customer orders excluding items beyond the first 14 entries. The price panel now shows a second page for larger menus, and empty menus clear the previous order selection.
     - Fixed Logan's one-cent topping prices and Everything Dog totals. Customers see the same price in the quote and at checkout, and accepted sauerkraut is included in the sale.
     - Fixed the gray sale button still accepting clicks when selling is disabled; the button input and click handler now follow the sale option.
