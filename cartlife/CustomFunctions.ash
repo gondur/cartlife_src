@@ -52,6 +52,8 @@ import function priceisright();
 import function priceiswrong();
 import function nocups();
 import function nomeat();
+// Keep the agreed topping in the existing save data during preparation.
+#define EVERYTHING_DOG_KRAUT 499
 import function Toppins(this Character*);
 import function customerbreakaway();
 import function Permitcheck();

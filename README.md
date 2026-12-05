@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed Logan's one-cent topping prices and Everything Dog totals. Customers see the same price in the quote and at checkout, and accepted sauerkraut is included in the sale.
     - Fixed the gray sale button still accepting clicks when selling is disabled; the button input and click handler now follow the sale option.
     - Fixed Vinny's cream cheese orders so purchased and homemade toppings appear in preparation and checkout at the agreed price. Each completed sale uses one portion of cheese.
     - Fixed Thales and Johns leaving the queue before Americano preparation. When they agree to an Americano at Melanie's stand, the agreed drink goes through pricing and preparation once.
