@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed Thales and Johns leaving the queue before Americano preparation. When they agree to an Americano at Melanie's stand, the agreed drink goes through pricing and preparation once.
     - Fixed hot-dog sales leaving bun stock unchanged. Plain and topped dogs now consume one bun per completed sale, and selling the last bun clears its inventory item.
     - Fixed hot-dog topping refusals opening preparation after the buyer left. Customers who fall back to a plain dog after rejecting the sauerkraut price now stay queued for their order.
     - Added missing buttermilk stock to the Superstore, enabling its existing $4.88 carton purchase. Store entry restores the stock for existing saves without adding duplicate entries.

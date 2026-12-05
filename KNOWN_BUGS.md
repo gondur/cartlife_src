@@ -20,7 +20,7 @@ A comment in the register thread suggests waiting for the register key’s dangl
 
 These comments are leads for later review, not proof that a defect remains in the current build:
 
-- `cartlife/CustomFunctions.asc:4656` — says the `gMake` screen still appears when a customer declines because the price is too high.
+- The historical `gMake` comment referred to [hot-dog topping refusals](#h1-hot-dog-refusal-and-plain-fallback). The same symptom had a separate cause in [Melanie's Americano orders](#americano-preparation-after-an-officer-leaves).
 - `cartlife/CustomFunctions.asc:7498` — flags a possible issue around `Kyam.sellRandom()`.
 - `cartlife/CustomFunctions.asc:9758` — describes a “fatality” bug as seeming fixed in an April 30 update, while retaining the note. This is the only explicit source comment suggesting a fix; it is not runtime-verified.
 - `cartlife/room2.asc:816` — has a guard related to a reported “character not in room” issue at the basilica. Whether this fully resolves the report is unknown.
@@ -207,6 +207,13 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation (2026-12-04).** The complete uninstrumented project compiled in AGS 3.6.3.17 with exit code 0 and existing event-linkage warnings. An isolated diagnostic copy ran 18 seeded cases in the Windows 3.6.3.17 engine: expensive and unavailable ketchup/mustard, chili, everything, and sauerkraut choices, including single-condiment alternatives. Assertions checked calls into the real `Make`, queue length and front customer, plain order identity and $1 base price, and unchanged hot-dog/bun stock during negotiation. All cases passed with the explicit `H1 PROBE PASS` marker. The harness forced the random fallback choice and skipped dialogue presentation; departure and preparation handlers remained active. Diagnostic changes stayed outside the editable project. A subsequent diagnostic rebuild reported a locked SDL2 DLL while copying Windows output; the uninstrumented build had already succeeded, and the updated diagnostic data completed the engine assertions.
 - **Fixed** for refusal fallthrough and premature departure during plain fallback in the seeded engine scenarios. Completing checkout and seeing the following customer's greeting through normal input remain natural-play checks. One-cent topping quotes and everything-dog pricing remain separate findings. Bun consumption during sales is covered by the F1 sale fix above.
 
+### Americano preparation after an officer leaves (2026-12-05)
+
+- **Reproduction.** As Melanie, offer a $1 Americano and a $40 Pipeline Crest, with brewed Coffee absent from the menu. When Thales or Johns asks for coffee and agrees to the Americano, the bug appears if the script picks Pipeline Crest as the random item. The officer rejects the soda and leaves the queue, but Americano preparation opens. The accepted Americano should open preparation once with the officer still at the front of the queue.
+- **Change.** Both officers now go directly to the agreed Americano in their regular and permit-check conversations. If the Americano itself is too expensive, the existing refusal ends the sale and leaves preparation closed.
+- **Validation.** The complete uninstrumented project compiled in AGS 3.6.3.17 with existing event-linkage warnings. An isolated Windows engine probe ran both conversations for each officer with an accepted Americano, a refused Americano, and an accepted random fallback when Americano was absent (12 cases). It seeded the menu and queue, forced the random selection where applicable, and skipped dialogue waits. The baseline opened preparation with the buyer gone in all four accepted Americano cases. The fixed build passed all 12 checks for preparation, the countdown, buyer and queue state, and cup stock.
+- **Fixed** in the seeded engine scenarios. The full playthrough checklist tracks the same orders through normal play.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -218,6 +225,10 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 - [ ] **F1 — Normal bun inventory flow.** Buy buns, eat down to the last one, save and reload, then eat it. Further eating must not grant nutrition or drive stock below zero. Buy another box and confirm eating works again. Also eat a whole hot dog with one bun and confirm the bun item disappears. Seeded tests covered eating and exhaustion, but used seeded stock rather than a purchase or loaded save.
 - [ ] **N1 — Natural cat-search playthrough.** On day two, visit the motel office before Su Chin comes out and again after she appears; verify her conversation and cat-search progression, including after save/reload. Seeded engine scenarios verified the sequence and recovery from a missing-character save.
 - [ ] **N2 — Natural custody and school schedule.** Play through Seth's Saturday pickup, verify Laura remains away after opening/closing the inventory, then save/reload and reenter the house. On a weekday with custody, verify menu close places Laura at the door and complete the school dialogue/trip. Seeded tests verified menu placement from set custody states, not the pickup or full travel sequence.
+
+### Melanie
+
+- [ ] **Americano fallback for Thales and Johns.** Open Melanie's stand with Americano and another item on the menu and brewed Coffee unavailable. When each officer asks for coffee, confirm an affordable Americano opens preparation once with the officer still queued, then complete checkout. Repeat with an expensive Americano and confirm the officer leaves without opening preparation or using a cup, and the next customer can order. Include the permit-check and ordinary visits if available.
 
 ### Vinny
 
