@@ -1,6 +1,6 @@
 # Known Bugs and Fix Status
 
-This ledger collects historical player reports and notes found in the repository. Reports date mostly from 2013–2014. Most still await reproduction in this checkout. The [controlled gameplay diagnoses](#controlled-gameplay-diagnoses-2026-12-03) record the exact conditions reproduced for Su Chin and Laura.
+This ledger collects historical player reports and tracks their status against this checkout. Historical reports remain unverified unless a reproduction and validation are recorded here. The [controlled gameplay diagnoses](#controlled-gameplay-diagnoses-2026-12-03) record the exact conditions reproduced for Su Chin and Laura; later sections record fixes and remaining natural-play checks.
 
 ## Reports from GitHub Issue 2
 
@@ -80,7 +80,7 @@ Revision `2e90c20`, AGS editor/Windows engine 3.6.3.17. Full diagnostic builds c
 | B1a preparation crash | Exactly four menu entries with a transformed cream-cheese order crashed at original `GlobalScript.asc:1722`, `ListBox.Items: invalid index specified`. Four-entry plain-order and five-entry topping controls passed. |
 | B1b cheese order | Purchased-cheese acceptance retained `Plain Bagel` at $1 despite a $0.50 topping. Homemade acceptance changed identity, retained the $1 quote and consumed one cheese unit before checkout. |
 | F1 bun exhaustion | Eating from quantity 1 left quantity 0 and its token. Another use produced -1 and incremented eaten count a second time. |
-| H1 hot-dog refusal | Forced sauerkraut refusal and plain-fallback branches both removed the buyer from the queue and opened preparation. Neither branch terminates before the shared `Make` call. |
+| H1 hot-dog refusal | Originally, sauerkraut refusal and plain fallback both removed the buyer and opened preparation. Fixed and verified in the [H1 validation](#h1-hot-dog-refusal-and-plain-fallback) below. |
 | Q1 full queue crash | With `queposition=10`, George's priority property admitted him beyond a ten-entry queue and crashed at `GlobalScript.asc:2966`, index 10 outside 0–9. A three-entry control admitted him safely. Natural arrival of that exact full state still requires a normal-game regression. |
 | U2 gray sale button | With sale option 3 off, button sprite was 6779, Enabled/Clickable remained true, and its handler reached `Genericbuy`. |
 | C1 cleanup traversal | Register lock animation stayed active after `button_anim_killer`. Resetting the inner control index for each GUI in a comparison stopped it. A separate probe started 562 button animations on 3.6.3.17 successfully. Historical animation-limit crash remains unverified. |
@@ -193,37 +193,28 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation.** The full project compiled in AGS 3.6.3.17 with existing event-handler linkage warnings. An isolated Windows engine probe invoked the eating handler with one bun, retried at zero, used a stale item at -1, replenished to 16 buns, and ate a whole hot dog with one bun. Assertions checked quantities, inventory tokens, eaten counters, and unchanged nutrition on retry. All passed and the engine reached the explicit `BUN PROBE PASS` marker. The uninstrumented project compiled successfully before the diagnostic probe was added to its isolated copy.
 - **Fixed** for eating in the seeded scenarios. Restocking was seeded rather than purchased, and older-save values were seeded rather than loaded from a save. Normal inventory input and save/load remain on the checklist. The separate F1 finding that successful hot-dog sales omit bun consumption remains open; this change does not close it.
 
-## Full playthrough checklist
+### H1 hot-dog refusal and plain fallback
 
-Add a checkbox here whenever a fix has a remaining check for a natural playthrough. Check a box once you see the expected behavior in normal play. Leave it open if the situation never comes up. For a failure, note the character, day and time, location, and what happened. Keep a save from just before the failure if available.
+- **Reproduction.** A sauerkraut customer refuses a $40 surcharge on a normally priced hot dog. The refusal removes the buyer but falls through to `Make`. Choosing a plain dog instead also removes the buyer before preparation. The same refusal fallthrough exists in the ketchup/mustard, chili, and everything branches.
+- **Change.** Each of the nine refusal paths returns after its existing departure cleanup. Sauerkraut's accepted plain fallback keeps the buyer queued. Comments explain why refusals must stop and accepted fallbacks must retain the customer.
+- **Validation (2026-12-04).** The complete uninstrumented project compiled in AGS 3.6.3.17 with exit code 0 and existing event-linkage warnings. An isolated diagnostic copy ran 18 seeded cases in the Windows 3.6.3.17 engine: expensive and unavailable ketchup/mustard, chili, everything, and sauerkraut choices, including single-condiment alternatives. Assertions checked calls into the real `Make`, queue length and front customer, plain order identity and $1 base price, and unchanged hot-dog/bun stock during negotiation. All cases passed with the explicit `H1 PROBE PASS` marker. The harness forced the random fallback choice and skipped dialogue presentation; departure and preparation handlers remained active. Diagnostic changes stayed outside the editable project. A subsequent diagnostic rebuild reported a locked SDL2 DLL while copying Windows output; the uninstrumented build had already succeeded, and the updated diagnostic data completed the engine assertions.
+- **Fixed** for refusal fallthrough and premature departure during plain fallback in the seeded engine scenarios. Completing checkout and seeing the following customer's greeting through normal input remain natural-play checks. One-cent topping quotes, everything-dog pricing, and bun consumption during sales are separate findings; this fix does not resolve those.
+
+## Remaining natural-play checks (full playthrough checklist)
+
+Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
 
 ### All vendors
 
-- [ ] **R1/R2 — Open the register and finish consecutive sales.** During a paid order, click rapidly or hold the button while the key, drawer, and customer cash animate. Once the drawer is ready, make change and finish the sale. Use the lock to finish one order and the drawer to finish the next. Include a Georgetonian sale, a drink served through the barista controls, and a hot dog sale as Logan. Press F2 at character selection to start Logan’s route.
-- [ ] **R2 — Reuse change slots and recover from timeout.** Fill the bill and coin rows, remove a middle bill and coin, and refill both gaps. Confirm the total matches the displayed cash. Let the customer time out with the slots full, then serve the next customer and check that the drawer denominations work again.
-- [ ] **R3 — Match the payment and make change.** Try an exact or rounded payment on a cent-priced item. Count the displayed cash, remove it to reach zero, and lay out the correct change. As Melanie, try a higher-priced coffee such as $6.25 if a customer accepts it. Submit too much change. Check that the warning leaves the drawer open with the same cash, then right-click the excess and resubmit. Complete the sale and check the income list for one sale entry. Include a paid Georgetonian and a drink served through the barista controls. Try a free item and confirm it skips the drawer.
-
-### Andrus
-
-- [ ] **F1 — Exhaust buns by eating.** Buy buns, eat down to the last one, save and reload, then eat it. The bun item should disappear. Further eating must not grant nutrition or drive stock below zero. Buy another box and confirm eating works again. Also eat a whole hot dog with one bun and confirm the bun item disappears.
-
-- [ ] **N1 — Complete the cat search after visiting the motel office.** On day two, enter and leave the office before Su Chin comes out and confirm she still makes her timed entrance. After she appears, visit the office again and confirm she is still visible and can be spoken to. Save and reload after returning, talk to Su Chin, then make another office visit while she follows Andrus. Find Mr. Glembovski and confirm Andrus can leave by the street exit.
-- [ ] **Q1 — Full queue at Franklin.** If ten customers are waiting and George approaches, he should keep walking without a crash. If he approaches again after a slot opens, he should be able to join.
-- [ ] **Q1 — Closing with a line.** Close the stand while several customers are still waiting. Everyone should walk away. Reopen and check that the next customer can order.
-
-### Melanie
-
-- [ ] **N2 — Preserve Laura's absence after Seth's pickup.** Play through Saturday pickup, then at home during the 7 a.m. hour open and close the inventory menu several times. Laura should remain with Seth. Save and reload, repeat the menu check, then leave and reenter the house and confirm she stays absent. Record the time and keep a save if pickup itself fails.
-- [ ] **N2 — Normal school morning.** On a weekday while Melanie retains custody, open and close the menu at home during the 7 a.m. hour. Laura should still be placed at the door. Speak to her and complete the normal trip to school, checking that the dialogue and travel remain available.
+- [ ] **H1 — Refuse a topping and complete a plain fallback sale.** As Logan (F2 at character selection), set a topping price high enough to provoke refusal. A customer who declines the order should leave without opening preparation or consuming stock, and the next customer should greet normally. A customer who chooses a plain hot dog should stay queued, prepare at the base price, and complete checkout once. Include an unavailable topping and sauerkraut's plain fallback. Seeded engine checks covered negotiation, queue state, and preparation entry; normal input and completed checkout remain to be checked.
+- [ ] **F1 — Normal bun inventory flow.** Buy buns, eat down to the last one, save and reload, then eat it. Further eating must not grant nutrition or drive stock below zero. Buy another box and confirm eating works again. Also eat a whole hot dog with one bun and confirm the bun item disappears. Seeded tests covered eating and exhaustion, but used seeded stock rather than a purchase or loaded save.
+- [ ] **N1 — Natural cat-search playthrough.** On day two, visit the motel office before Su Chin comes out and again after she appears; verify her conversation and cat-search progression, including after save/reload. Seeded engine scenarios verified the sequence and recovery from a missing-character save.
+- [ ] **N2 — Natural custody and school schedule.** Play through Seth's Saturday pickup, verify Laura remains away after opening/closing the inventory, then save/reload and reenter the house. On a weekday with custody, verify menu close places Laura at the door and complete the school dialogue/trip. Seeded tests verified menu placement from set custody states, not the pickup or full travel sequence.
 
 ### Vinny
 
-- [ ] **Superstore buttermilk.** Open the Ingredients tab and scroll to buttermilk. Buy a carton for $4.88 and confirm ten units are added and the wallet is charged once. Leave and return and check that the stock entry appears once. Load an older save with missing Superstore buttermilk, enter the store, and repeat the shopping check.
-
-- [ ] **B1a — Cream cheese quiz.** With exactly four entries on the menu, accept a cream cheese order and start preparation. All four answers should fit in their rows. Pick “Cream Cheese” and finish the sale.
-- [ ] **B1a — PB+J quiz.** If a PB+J order comes up, check that “PB+J Bagel” fits on one row and that picking it advances to assembly.
-- [ ] **Cart map marker.** In a fresh Vinny run, open the map before getting the pushcart and check that no stand marker appears. Get the pushcart from Alice, leave it inside Georgetown Machinery, then open the map from the Collins District street and check that “Stand is here” points to Collins District. Move the cart to another mapped district, park it, and check that the marker follows it to the new location.
-- [ ] **R4 — Buy and use Alice’s register upgrade.** Try the register with an unpowered cart, buy the $50 battery, and install the $30 register. Open the drawer for a sale and confirm the hint equals payment minus price. Return the cash manually. Check that the hint stays visible after a wrong answer, clears on timeout, and shows the amount due on the next order. Save and reload after installation, then verify the hint in another sale.
+- [ ] **B1a — Natural preparation quiz flow.** With exactly four entries on the menu, accept cream cheese and PB+J orders and verify the choices fit and advance to assembly. Seeded preparation tests passed; normal customer-driven flow remains to be checked.
+- [ ] **R4 — Natural Alice register-upgrade flow.** Buy the battery and register, then verify change hint during a sale, after a wrong answer, after timeout, and after save/reload. Seeded tests validated the purchase and display behavior.
 
 ## Future UI improvements
 

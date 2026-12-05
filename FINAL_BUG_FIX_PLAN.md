@@ -101,6 +101,8 @@ Require positive stock at use/sale entry, remove exhausted inventory tokens, nor
 
 **Reproduced H1.** Sebastian's sauerkraut preference with a $40 surcharge and a normal base price was tested with each refusal choice forced separately. Both paths removed the customer from the queue and still opened `gMake`. The plain fallback also removed the customer before preparation. `Toppins` falls through after `customerbreakaway` to `Make`.
 
+**H1 status (2026-12-04): Fixed for refusal fallthrough and premature plain-fallback departure.** All nine hot-dog refusal paths now return after cleanup; the sauerkraut plain fallback retains the buyer. The uninstrumented project compiled in AGS 3.6.3.17, and an 18-case seeded engine matrix passed. See `KNOWN_BUGS.md` for validation scope and the remaining normal checkout check. The broader pricing and inventory cases below remain separate follow-up work.
+
 Return a clear accepted/plain/cancelled result from negotiation. Cancelled orders exit before preparation, stock mutation or another queue advance. Plain fallback retains the buyer and base price through one complete sale. Check every topping, exactly $0.01 surcharges as well as free/paid prices, unavailable stock, acceptance, refusal, fallback and next customer.
 
 ## B1b bagel topping orders and S1 specials
