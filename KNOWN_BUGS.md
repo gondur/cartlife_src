@@ -28,7 +28,7 @@ This ledger collects historical player reports and tracks their status against t
 | Separate Mr. Dombrovski interaction report | Unresolved | Historical report remains unverified and has no recorded fix. |
 | Kyam ignores the second item on a two-item menu | Needs review | Fixed in seeded repeat-order checks. Natural ordering and checkout remain pending. |
 | “Fatality” source comment issue | Unresolved | Source comment says it seemed fixed historically, but current behavior is unverified and no fix is established in this ledger. |
-| Basilica character-not-in-room report | Unresolved | A guard exists in source, but resolution is unverified. |
+| G1 Basilica character-not-in-room report | Needs review | Reproduced and fixed the late breakfast wake crash in AGS. The exact historical route and normal play remain unverified. |
 | Bramford askabout behavior | Unresolved | Debug comment lead only; not reproduced or fixed. |
 | Historical report of a broken tutorial after speaking to a passerby | Unresolved | The speaker mix-up was reproduced and fixed under T1. The report does not specify where progress stopped. |
 | Movement stuck at screen boundary | Unresolved | Historical report; no fix is recorded. |
@@ -67,7 +67,7 @@ These comments are leads for later review, not proof that a defect remains in th
 - The historical `gMake` comment referred to [hot-dog topping refusals](#h1-hot-dog-refusal-and-plain-fallback). The same symptom had a separate cause in [Melanie's Americano orders](#americano-preparation-after-an-officer-leaves).
 - The old `Kyam.sellRandom()` comment gave no symptom. Testing the marked conversation identified [a repeat-order selection defect](#kyams-repeat-orders-on-a-two-item-menu).
 - `cartlife/CustomFunctions.asc:9758` — describes a “fatality” bug as seeming fixed in an April 30 update, while retaining the note. This is the only explicit source comment suggesting a fix; it is not runtime-verified.
-- `cartlife/room2.asc:816` — has a guard related to a reported “character not in room” issue at the basilica. Whether this fully resolves the report is unknown.
+- The Basilica source note points to Rebecca's early morning route in `cartlife/room2.asc`. The existing guard passed a seeded check. A separate path through the same room could still trigger the reported error during [Rebecca's breakfast wake scene](#g1-rebeccas-breakfast-wake-crash).
 - `cartlife/GlobalScript.asc:628` — commented debug code references a bug in Bramford’s “askabout” behavior.
 
 ## Confirmed Project Fixes
@@ -306,6 +306,12 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation.** The complete project compiled in AGS 3.6.3.17 with existing event-linkage warnings. A Windows engine probe forced Kyam's open-ended repeat conversation and skipped dialogue waits. The original build picked only the first product across 24 orders on a two-item menu. The fixed build picked every stocked item across 72 orders on one-, two-, and three-item menus. Every quote matched the item and price sent to preparation, and Kyam stayed at the front of the queue. An empty menu sent Kyam away without starting preparation.
 - **Status.** Verified in seeded engine scenarios. Normal customer arrival and payment remain on the checklist.
 
+## G1 Rebecca's breakfast wake crash
+
+- **Reproduction.** Seed Melanie before Monday's first school pickup (`melplot == 1`) and return home from the dream room at 8:15 a.m. Room entry places Rebecca in room 24 for the day, then resets the clock to 6:35 a.m. for the breakfast scene. The original breakfast route stops at its first waypoint with `MoveCharacterPath: character Rebecca is not in current room 2 (it is in room 24)`.
+- **Change.** The breakfast setup now brings Rebecca into Melanie's house at her dialogue position and applies her usual house scaling. The separate early morning guard still handles its own route later in the room script.
+- **Validation.** The full project compiled in AGS 3.6.3.17 with the existing event linkage warnings. The bundled Linux engine reproduced the original error and confirmed that the fixed build places Rebecca in room 2 and starts her route after queuing all four waypoints. The isolated check seeded the return from the dream and skipped presentation. A separate seeded 5:15 a.m. entry forced Rebecca offscreen before the existing early morning guard and confirmed that it restored her and started her route. Normal play remains on the checklist. The historical source note has no exact reproduction steps.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -334,6 +340,7 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 
 ### Melanie
 
+- [ ] **G1 — Wake up to Rebecca's breakfast.** Finish Melanie's opening tutorial, then go to sleep late enough to wake after 8 a.m. on Monday before the first school pickup. Finish Rebecca's dialogue and confirm she walks downstairs to the kitchen without a script error. Repeat with a 5–6 a.m. wake or return home and confirm her usual early morning route still runs.
 - [ ] **Americano fallback for Thales and Johns.** Open Melanie's stand with Americano and another item on the menu and brewed Coffee unavailable. When each officer asks for coffee, confirm an affordable Americano opens preparation once with the officer still queued, then complete checkout. Repeat with an expensive Americano and confirm the officer leaves without opening preparation or using a cup, and the next customer can order. Include the permit-check and ordinary visits if available.
 
 ### Vinny
