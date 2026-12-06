@@ -26,7 +26,7 @@ This ledger collects historical player reports and tracks their status against t
 | H1 one-cent topping quotes and Everything Dog pricing | Needs review | Fixed in seeded AGS scenarios. Normal play through the price menu and register remains pending. |
 | Georgetonian papers, other reported missing change, and denomination workaround | Unresolved | Historical reports or workaround only; no verified fix for these symptoms is recorded. |
 | Separate Mr. Dombrovski interaction report | Unresolved | Historical report remains unverified and has no recorded fix. |
-| `Kyam.sellRandom()` possible issue | Unresolved | Source comment lead only; not reproduced or fixed. |
+| Kyam ignores the second item on a two-item menu | Needs review | Fixed in seeded repeat-order checks. Natural ordering and checkout remain pending. |
 | “Fatality” source comment issue | Unresolved | Source comment says it seemed fixed historically, but current behavior is unverified and no fix is established in this ledger. |
 | Basilica character-not-in-room report | Unresolved | A guard exists in source, but resolution is unverified. |
 | Bramford askabout behavior | Unresolved | Debug comment lead only; not reproduced or fixed. |
@@ -66,7 +66,7 @@ A comment in the register thread suggests waiting for the register key’s dangl
 These comments are leads for later review, not proof that a defect remains in the current build:
 
 - The historical `gMake` comment referred to [hot-dog topping refusals](#h1-hot-dog-refusal-and-plain-fallback). The same symptom had a separate cause in [Melanie's Americano orders](#americano-preparation-after-an-officer-leaves).
-- `cartlife/CustomFunctions.asc:7498` — flags a possible issue around `Kyam.sellRandom()`.
+- The old `Kyam.sellRandom()` comment gave no symptom. Testing the marked conversation identified [a repeat-order selection defect](#kyams-repeat-orders-on-a-two-item-menu).
 - `cartlife/CustomFunctions.asc:9758` — describes a “fatality” bug as seeming fixed in an April 30 update, while retaining the note. This is the only explicit source comment suggesting a fix; it is not runtime-verified.
 - `cartlife/room2.asc:816` — has a guard related to a reported “character not in room” issue at the basilica. Whether this fully resolves the report is unknown.
 - `cartlife/GlobalScript.asc:628` — commented debug code references a bug in Bramford’s “askabout” behavior.
@@ -292,6 +292,13 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Validation.** AGS 3.6.3.17 compiled the full project with existing event linkage warnings. Isolated Windows engine runs started at a seeded checkpoint, exercised Bramford's conversation and the menu handlers, and used slider-derived prices. The baseline used Bramford for both parts. The fixed build used Timothy with or without an interruption, offered a retry at $0.40 and $2.00, and awarded one Franklin permit and advanced the plot to stage 3 after accepting $1. The probe simulated input and shortened dialogue waits.
 - **Status.** The speaker mix-up is fixed in the seeded scenarios. Normal play from character selection through the first sale remains on the checklist.
 
+## Kyam's repeat orders on a two-item menu
+
+- **Reproduction.** In game version `0.0.0.1`, serve Kyam once, then stock only Pipeline Crest and Pipeline Rinse. When he returns and asks for whatever is available, he always picks the first menu item. With three or more items, this conversation already picks randomly.
+- **Change.** The open-ended conversation now picks from all stocked products and uses the same selection for the dialogue and preparation. A one-item menu still yields its only product.
+- **Validation.** The complete project compiled in AGS 3.6.3.17 with existing event-linkage warnings. A Windows engine probe forced Kyam's open-ended repeat conversation and skipped dialogue waits. The original build picked only the first product across 24 orders on a two-item menu. The fixed build picked every stocked item across 72 orders on one-, two-, and three-item menus. Every quote matched the item and price sent to preparation, and Kyam stayed at the front of the queue. An empty menu sent Kyam away without starting preparation.
+- **Status.** Verified in seeded engine scenarios. Normal customer arrival and payment remain on the checklist.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -302,6 +309,7 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 
 ### All vendors
 
+- [ ] **Kyam's repeat orders.** Serve Kyam once, then offer only Pipeline Crest and Pipeline Rinse at different affordable prices. On return visits where he asks for whatever is available, confirm that he can pick either drink. Complete a sale for each and verify preparation, register price, and the stock deduction match the item he named.
 - [ ] **U3 — Price menu paging and customer selection.** Stock 15 or more products through normal shopping, equipment purchases, and baking. Open the price panel, move between pages, and open an editable item on page two. Complete a customer order for a product beyond the first 14. Sell out of a specialty batch and verify its row disappears, paging goes away when the menu drops to 14 products, and save/reload preserves the available products. A seeded AGS run passed selection, dispatch, paging, and depletion checks.
 - [ ] **H1 — Refuse a topping and complete a plain fallback sale.** As Logan (F2 at character selection), set a topping price high enough to provoke refusal. A customer who declines the order should leave without opening preparation or consuming stock, and the next customer should greet normally. A customer who chooses a plain hot dog should stay queued, prepare at the base price, and complete checkout once. Include an unavailable topping and sauerkraut's plain fallback. Seeded engine checks covered negotiation, queue state, and preparation entry; normal input and completed checkout remain to be checked.
 - [ ] **H1 — Match Logan’s topping quote and register price.** Set a hot dog to $1 and chili to $0.01 in the price menu. Confirm an accepted Chili Dog quotes the one-cent surcharge and rings up at $1.01. Set chili and jalapenos to $0.25 each, set the other toppings to free, and verify a customer who accepts an Everything Dog sees $1.50 in the dialogue, at checkout, and in the income log. Repeat with a paid sauerkraut offer and confirm it is charged and used only when accepted. Seeded checks passed. Verify with normal customer arrivals and register input.
