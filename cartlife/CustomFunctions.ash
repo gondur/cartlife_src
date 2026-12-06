@@ -127,6 +127,8 @@ import function Glendabuy();
 import function vinnylove();
 
 import function bad_wakeup();
+import bool LauraHasSchoolToday();
+import bool IsSethWeekendPickupDue();
 import function StartSchoolTalk();
 
 import function folkify(int side);

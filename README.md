@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed Laura's weekend schedule. School trips are available on weekdays, and Seth collects Laura at 8 a.m. Saturday whether Melanie is home or out.
     - Fixed Kyam always choosing the first item when asking for whatever is available on a two-item menu. Either item can now be ordered.
     - Fixed a passerby taking over Timothy's dialogue in Andrus's tutorial. Timothy now gives the newspaper pricing reminder and feedback after a street conversation.
     - Fixed random customer orders excluding items beyond the first 14 entries. The price panel now shows a second page for larger menus, and empty menus clear the previous order selection.
