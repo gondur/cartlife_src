@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed Bramford's Permits dialogue automatically declining a sale when the vendor has no permits to offer. His Collins District option now shows an offer without a price.
     - Fixed a crash when Melanie wakes late for breakfast before the first school pickup. Rebecca now enters the house before starting her walk to the kitchen.
     - Fixed Laura's weekend schedule. School trips are available on weekdays, and Seth collects Laura at 8 a.m. Saturday whether Melanie is home or out.
     - Fixed Kyam always choosing the first item when asking for whatever is available on a two-item menu. Either item can now be ordered.

@@ -29,7 +29,7 @@ This ledger collects historical player reports and tracks their status against t
 | Kyam ignores the second item on a two-item menu | Needs review | Fixed in seeded repeat-order checks. Natural ordering and checkout remain pending. |
 | “Fatality” source comment issue | Unresolved | Source comment says it seemed fixed historically, but current behavior is unverified and no fix is established in this ledger. |
 | G1 Basilica character-not-in-room report | Needs review | Reproduced and fixed the late breakfast wake crash in AGS. The exact historical route and normal play remain unverified. |
-| Bramford askabout behavior | Unresolved | Debug comment lead only; not reproduced or fixed. |
+| Bramford's Ask About → Permits dialogue | Needs review | Fixed the automatic refusal with an empty permit inventory and the misleading Collins price. Seeded AGS checks passed. |
 | Historical report of a broken tutorial after speaking to a passerby | Unresolved | The speaker mix-up was reproduced and fixed under T1. The report does not specify where progress stopped. |
 | Movement stuck at screen boundary | Unresolved | Historical report; no fix is recorded. |
 | Cream-cheese preparation instructions / unavailable bagel ingredients | Unresolved | Historical reports with unclear cause; no fix is recorded. |
@@ -68,7 +68,7 @@ These comments are leads for later review, not proof that a defect remains in th
 - The old `Kyam.sellRandom()` comment gave no symptom. Testing the marked conversation identified [a repeat-order selection defect](#kyams-repeat-orders-on-a-two-item-menu).
 - `cartlife/CustomFunctions.asc:9758` — describes a “fatality” bug as seeming fixed in an April 30 update, while retaining the note. This is the only explicit source comment suggesting a fix; it is not runtime-verified.
 - The Basilica source note points to Rebecca's early morning route in `cartlife/room2.asc`. The existing guard passed a seeded check. A separate path through the same room could still trigger the reported error during [Rebecca's breakfast wake scene](#g1-rebeccas-breakfast-wake-crash).
-- `cartlife/GlobalScript.asc:628` — commented debug code references a bug in Bramford’s “askabout” behavior.
+- A debug comment in `cartlife/GlobalScript.asc` points to Bramford's Permits topic. See [Bramford's permit dialogue](#bramfords-permit-dialogue) for the behavior reproduced from that lead.
 
 ## Confirmed Project Fixes
 
@@ -312,6 +312,12 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Change.** The breakfast setup now brings Rebecca into Melanie's house at her dialogue position and applies her usual house scaling. The separate early morning guard still handles its own route later in the room script.
 - **Validation.** The full project compiled in AGS 3.6.3.17 with the existing event linkage warnings. The bundled Linux engine reproduced the original error and confirmed that the fixed build places Rebecca in room 2 and starts her route after queuing all four waypoints. The isolated check seeded the return from the dream and skipped presentation. A separate seeded 5:15 a.m. entry forced Rebecca offscreen before the existing early morning guard and confirmed that it restored her and started her route. Normal play remains on the checklist. The historical source note has no exact reproduction steps.
 
+## Bramford's permit dialogue
+
+- **Reproduction.** As Andrus, ask Bramford about Permits while holding none of the six permits in his offer dialogue. The original build starts that dialogue with only “Not right now” enabled. AGS automatically selects the sole option, so Andrus declines a sale without player input. The old Collins option also quotes $50 even though its response always declines the offer. The historical debug comment does not describe a specific symptom.
+- **Change.** Refresh the offer options from the vendor's permit inventory each time. If there is no offer, return directly to the topic list as soon as Bramford finishes speaking. Label Collins as an offer without a price.
+- **Validation.** AGS 3.6.3.17 reproduced the automatic refusal and compiled the full fixed project with the existing event linkage warnings. An isolated engine run started with seeded conversation and inventory state, skipped dialogue waits, and selected options through a diagnostic callback. All four vendors returned to the topic list without an automatic refusal when they had no permits. With Collins and Franklin held, the chooser offered those two permits and the decline option. Bramford refused Collins without changing cash or inventory, bought Franklin for $50, and returned to the topic list. After removing the remaining Collins permit, reasking cleared the old choices. Normal courthouse input and save/reload remain on the checklist.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
@@ -321,6 +327,8 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 - [ ] **U2 — Disabled sale button.** Trigger the Buy or Talk menu with sale option 3 off. Confirm the button is gray, cannot be clicked, and does not open the sale dialogue. Repeat with sale option 3 on and confirm the sale action works. The code now sets Enabled/Clickable with the option and guards the handler; normal UI verification remains pending.
 
 ### All vendors
+
+- [ ] **Bramford — Ask about Permits at the courthouse.** Learn the Permits topic and ask Bramford before acquiring a permit he considers. Confirm he finishes speaking and returns control to the topic list without the vendor declining automatically. Return with Collins and a permit he buys, such as Franklin. Verify only held permits are offered and “Not right now” can be chosen. Offer Collins, confirm the refusal leaves cash and stock unchanged, then sell the other permit for $50. Save and reload, then ask again to confirm the sold permit is absent.
 
 - [ ] **R1 — Open the register during the key swing.** Start a cash sale through normal play. Click the key repeatedly during its initial swing, click again after it settles, and keep clicking while the drawer opens and the cash slides in. Confirm the order stays active with the cash intact. Make change and close the drawer, then complete a second sale. Repeat while holding the left button across each animation boundary. Releasing it should leave the register waiting for a fresh click.
 

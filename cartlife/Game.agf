@@ -51000,7 +51000,7 @@ stop
                 <ID>3</ID>
                 <Say>False</Say>
                 <Show>False</Show>
-                <Text xml:space="preserve">Sell Permit: Collins District ($50.00)</Text>
+                <Text xml:space="preserve">Offer Permit: Collins District</Text>
               </DialogOption>
               <DialogOption>
                 <ID>4</ID>
