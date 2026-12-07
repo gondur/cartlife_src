@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed Andrus's Sunday out-of-memory crash and the autosave that crashed on every load. The game now creates about 110 times fewer temporary script strings per frame, avoiding a handle leak in AGS 3.6.3.17. `tools/repair_save_handles.py` repairs saves already affected.
     - Fixed the travel walkway right edge stranding vendors when a destination is unavailable. The exit returns to the map, and vendors saved below the walkway resume at its entrance.
     - Fixed Bramford's Permits dialogue automatically declining a sale when the vendor has no permits to offer. His Collins District option now shows an offer without a price.
     - Fixed a crash when Melanie wakes late for breakfast before the first school pickup. Rebecca now enters the house before starting her walk to the kitchen.

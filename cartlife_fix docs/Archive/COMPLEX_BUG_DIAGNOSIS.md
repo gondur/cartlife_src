@@ -1,10 +1,12 @@
 # Finding the root causes of the complex Cart Life bugs
 
-The investigation has since reproduced specific register, order, inventory and progression failures. Use [FINAL_BUG_FIX_PLAN.md](FINAL_BUG_FIX_PLAN.md) for current findings, bounded follow-ups and implementation order. The procedures below remain supporting diagnostic instructions.
+> **Archived.** Superseded by [FINAL_BUG_FIX_PLAN.md](../../FINAL_BUG_FIX_PLAN.md). Kept for the hands-on diagnostic procedures; the BUG_FIX_PLAN.md link below refers to the archived copy beside this file.
+
+The investigation has since reproduced specific register, order, inventory and progression failures. Use [FINAL_BUG_FIX_PLAN.md](../../FINAL_BUG_FIX_PLAN.md) for current findings, bounded follow-ups and implementation order. The procedures below remain supporting diagnostic instructions.
 
 This is a practical investigation guide for **AGS 3.6.3.17**, the editor/engine version selected for this work. The project historically targeted 3.4.0; do not downgrade or switch engine versions midway through a comparison. Record migration/build problems separately from gameplay failures.
 
-This guide expands the unresolved cases in [BUG_FIX_PLAN.md](BUG_FIX_PLAN.md). The historical reports in [KNOWN_BUGS.md](KNOWN_BUGS.md) remain unverified. The instructions and code examples below have not been exercised in AGS. This document adds no instrumentation or gameplay changes to the project.
+This guide expands the unresolved cases in [BUG_FIX_PLAN.md](BUG_FIX_PLAN.md). The historical reports in [KNOWN_BUGS.md](../../KNOWN_BUGS.md) remain unverified. The instructions and code examples below have not been exercised in AGS. This document adds no instrumentation or gameplay changes to the project.
 
 ## 1. What you are trying to produce
 

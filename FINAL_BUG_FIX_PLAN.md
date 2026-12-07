@@ -4,7 +4,7 @@ Prepared 2026-12-03 against revision `2e90c207bd6b41460fda7fd487b001d4dc6a8d87` 
 
 This is the execution entry point for a future coding agent. Implementation requires a later user instruction. The current work covers investigation and planning. Comparison edits were made in temporary copies. Repository gameplay scripts, project settings, rooms and assets were preserved.
 
-Use [BUG_FIX_PLAN.md](BUG_FIX_PLAN.md) for detailed register, bagel, inventory and warning analysis. Use [COMPLEX_BUG_DIAGNOSIS.md](COMPLEX_BUG_DIAGNOSIS.md) for tracing instructions and [KNOWN_BUGS.md](KNOWN_BUGS.md) for report provenance and reproduction status. The findings here supersede earlier statements that the cases below had only source evidence or required a larger-model handoff. Historical reports can describe several independent defects.
+Use [BUG_FIX_PLAN.md](cartlife_fix%20docs/Archive/BUG_FIX_PLAN.md) for detailed register, bagel, inventory and warning analysis. Use [COMPLEX_BUG_DIAGNOSIS.md](cartlife_fix%20docs/Archive/COMPLEX_BUG_DIAGNOSIS.md) for tracing instructions and [KNOWN_BUGS.md](KNOWN_BUGS.md) for report provenance and reproduction status. The findings here supersede earlier statements that the cases below had only source evidence or required a larger-model handoff. Historical reports can describe several independent defects.
 
 ## Evidence and limits
 
@@ -115,6 +115,8 @@ For specials, reproduce with distinct batch prices and names. Correct batch-2 wa
 
 ## U2 grayed sale button
 
+**Status (2026-12-06):** Fixed in the repository and verified in [Andrus playthrough 1](KNOWN_BUGS.md) with Bramford's disabled purchase area. The disabled state appears blank rather than gray. Normal stand-customer and council-cleaner checks remain open; see `KNOWN_BUGS.md`.
+
 The guide identifies the council cleaner, then a stale gray button at the stand. `BuyorTalk` sets the sprite from dialogue option 3, while `tbSale_OnClick` always calls `speakmind(351)`. A handler test with that option off found sprite 6779, `Enabled=true`, `Clickable=true`, and entry into `Genericbuy`.
 
 Use one eligibility predicate for sale appearance, input and dispatch. Recompute it for the current NPC/location/stand state. Restore it for valid stand customers after a disabled conversation. Validate the council cleaner, ordinary stand buyers, Clarence in room 36, empty menu, hungry/tired conversation restrictions, and returning to the stand. Preserve the existing supported rules for buying from NPCs. Establish eligibility at the dispatch boundary too, since several inputs can reach it.
@@ -130,6 +132,8 @@ Re-reading the original Steam report identified “the three,” a named custome
 Andrus shop closure with no queue and with one approaching queued customer both completed in the diagnostic build. The source's fatality comment says it seemed fixed historically. Retain it as a regression case and request the error/stack if it recurs. Low vitality and a normal sales-timeout checkpoint can be checked alongside sale regressions. Further unrelated stress loops require a new lead.
 
 ## T1 tutorial, B2 recipe and remaining source leads
+
+**Status (2026-12-06):** The speaker mix-up is fixed in seeded scenarios. Playthrough 1 reached the tutorial's first sale, but the interrupted passerby path and rejected-price path remain untested. See `KNOWN_BUGS.md`.
 
 The tutorial continuation in room 5 uses shared `salebuyer` without restoring Tim, unlike its initial conversation. Both seeded continuation tests armed and fired timer 11, then exceeded their time limit. They provide no differential evidence. The harness set `PaperPrice`, but regular updates derive it from `Slider_paper`, so that setup also needs correction before retrying.
 

@@ -1,6 +1,8 @@
 # Cart Life bug investigation and fix plan
 
-The consolidated execution order and updated engine evidence are in [FINAL_BUG_FIX_PLAN.md](FINAL_BUG_FIX_PLAN.md). Start there for future implementation. This document retains the detailed source analysis and acceptance matrices from the earlier pass.
+> **Archived.** Superseded by [FINAL_BUG_FIX_PLAN.md](../../FINAL_BUG_FIX_PLAN.md). Kept for the detailed source analysis and acceptance matrices; do not use it as the current plan.
+
+The consolidated execution order and updated engine evidence are in [FINAL_BUG_FIX_PLAN.md](../../FINAL_BUG_FIX_PLAN.md). Start there for future implementation. This document retains the detailed source analysis and acceptance matrices from the earlier pass.
 
 For a hands-on AGS 3.6.3.17 investigation workflow for the unresolved cases, follow [COMPLEX_BUG_DIAGNOSIS.md](COMPLEX_BUG_DIAGNOSIS.md).
 
@@ -27,7 +29,7 @@ Repeated register reports are grouped by mechanism. Vague crashes and save damag
 | T1: Tutorial ownership | Speaking to passerby before opening menu breaks tutorial | Candidate: shared conversation state survives into tutorial continuation | Bounded reproduction |
 | N1: Su Chin/Andrus progression | Disappearing after motel-office visit on day two; cannot speak while looking for cat | Candidate: room cleanup, plot-gated respawn, and interaction gates disagree for some states | Larger-model handoff |
 | N2: Melanie/Laura schedule | Daughter at ex-husband's home but can be taken to school; Saturday pickup inconsistency | Source inconsistencies found; exact historical sequence unresolved | Larger-model handoff |
-| M1: Movement and scaling | Stuck at right boundary; occasional full-size walking characters | Unresolved; custom collision and scaling state need room-specific reproductions | Larger-model handoff |
+| M1: Movement and scaling | Stuck at right boundary; occasional full-size walking characters | Right-edge travel walkway lock fixed in seeded tests and passed a no-cart playthrough check (see `KNOWN_BUGS.md`). Full-size walking characters remain unresolved; custom collision and scaling state need room-specific reproductions | Larger-model handoff |
 | C1: Intermittent crashes | Melanie serving three customers; occasional scripting error; too_many_active_buttons; shop-closing “fatality” | Unresolved. Animation cleanup is a lead, not a proven common cause | Larger-model handoff |
 | U1: Other weak reports/notes | Georgetonian unspecified problems; damaged save; unspecified day-two endings; Kyam sellRandom; Bramford askabout; gray sale button; possible Vinny unlock | Separate triage below; no defensible blanket fix | Evidence first |
 | G1: Existing basilica guard | “Character not in room” source note | Existing guard places Rebecca before animation/waypoints; adequacy unverified | Regression only |
@@ -35,7 +37,7 @@ Repeated register reports are grouped by mechanism. Vague crashes and save damag
 ## 2. Establish a reproducible baseline before implementation
 
 1. Use AGS **3.6.3.17** for the current investigation; 3.4.0 is the historical target documented in `README.md`. Record editor/engine version, commit, local changes, and initial compiler output. Keep generated files and local editor state out of patches and preserve existing workspace changes.
-2. **Compilation baseline verified on 2026-12-03:** AGS reproduced `room1.asc(131): Undefined token 'SetGlobalInt'` with `EnforceObjectBasedScript=True`. Setting it to `False` restored the legacy API used throughout the scripts. The next build exposed an unterminated string at `CustomFunctions.asc:9451` and a parse error at `GlobalScript.asc:739`; removing the duplicated string suffix and the premature closing brace at `GlobalScript.asc:667` resolved them. The corrected isolated project copy compiled with exit code 0 and event-handler warnings. See [the baseline record in KNOWN_BUGS.md](KNOWN_BUGS.md#baseline-room-compilation-undefined-setglobalint-2026-12-03). This verifies compilation, not gameplay or any historical runtime-crash fix.
+2. **Compilation baseline verified on 2026-12-03:** AGS reproduced `room1.asc(131): Undefined token 'SetGlobalInt'` with `EnforceObjectBasedScript=True`. Setting it to `False` restored the legacy API used throughout the scripts. The next build exposed an unterminated string at `CustomFunctions.asc:9451` and a parse error at `GlobalScript.asc:739`; removing the duplicated string suffix and the premature closing brace at `GlobalScript.asc:667` resolved them. The corrected isolated project copy compiled with exit code 0 and event-handler warnings. See [the baseline record in KNOWN_BUGS.md](../../KNOWN_BUGS.md#baseline-room-compilation-undefined-setglobalint-2026-12-03). This verifies compilation, not gameplay or any historical runtime-crash fix.
 3. Make fresh-game checkpoints before a sale, before the first tutorial menu, before Andrus's day-two motel visit, and before Melanie's Saturday morning. Keep test saves outside committed game assets. Record exact steps and state for each failed scenario.
 4. Add temporary diagnostics only where needed: sale item/price/tender, register phase and slot occupancy, selected customer/queue, plot flags, day/time, and character room. Remove or disable diagnostics before shipping.
 5. Compile the whole project after each script or project-file patch and play through the affected flow. Historical reports remain unverified until reproduced; mark fixed in `KNOWN_BUGS.md` only after the corresponding game validation passes.

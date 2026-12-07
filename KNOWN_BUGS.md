@@ -16,9 +16,10 @@ This ledger collects historical player reports and tracks their status against t
 | Vinny's cart map marker points to Franklin | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
 | Some NPCs stop at Vinny's cart without starting an order | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
 | Superstore buttermilk stock does not match its price | Needs review | Fix is in the repository; manual playthrough review is not recorded. |
-| R1/R2 register key-jangling, change slot overwrite, and timeout carryover | Needs review | The reproduced rapid-click failure and cash handling defects passed seeded checks. Natural register use and save/reload checks remain pending. |
+| R1 register key-jangling and rapid clicks | Verified | Playthrough 1 (2026-12-06): rapid and held clicks across register animations; both sales completed. |
+| R2 register change slot overwrite and timeout carryover | Needs review | Seeded checks passed for slot reuse and timeout cleanup. Natural register use and save/reload checks remain pending. |
 | R3/R4 register tender/change display and upgrade behavior | Needs review | Fix is in the repository; natural Alice upgrade and transaction flow remains pending. |
-| N1 Su Chin disappears during the cat search | Needs review | Fixed in seeded engine scenarios; natural cat-search playthrough remains pending. |
+| N1 Su Chin disappears during the cat search | Needs review | Fixed in seeded engine scenarios. Playthrough 1 (2026-12-06) advanced the cat search normally, but the motel office was locked during the attempted office-entry reproduction. The office-entry sequence and save/reload checks remain pending. |
 | N2 Laura returns home during weekend absence after menu close | Needs review | Fixed in seeded engine scenarios; natural pickup, save/load, and school travel checks remain pending. |
 | F1 eating exhausted hot-dog buns | Needs review | Fixed in seeded engine checks; purchase and loaded-save inventory flow remains pending. |
 | F1 hot-dog sales do not consume buns | Needs review | Fixed in seeded checkout scenarios; natural checkout, restocking, and save/load checks remain pending. |
@@ -30,9 +31,10 @@ This ledger collects historical player reports and tracks their status against t
 | Kyam ignores the second item on a two-item menu | Needs review | Fixed in seeded repeat-order checks. Natural ordering and checkout remain pending. |
 | “Fatality” source comment issue | Unresolved | Source comment says it seemed fixed historically, but current behavior is unverified and no fix is established in this ledger. |
 | G1 Basilica character-not-in-room report | Needs review | Reproduced and fixed the late breakfast wake crash in AGS. The exact historical route and normal play remain unverified. |
-| Bramford's Ask About → Permits dialogue | Needs review | Fixed the automatic refusal with an empty permit inventory and the misleading Collins price. Seeded AGS checks passed. |
+| Bramford's Ask About → Permits dialogue | Needs review | Fixed the automatic refusal with an empty permit inventory and the misleading Collins price. Seeded AGS checks passed. Playthrough 1 offered and sold the Franklin permit; asking again returned directly to the topic menu. Exact payout, reload persistence, the Collins refusal, and multiple-permit cases remain pending. |
 | Historical report of a broken tutorial after speaking to a passerby | Unresolved | The speaker mix-up was reproduced and fixed under T1. The report does not specify where progress stopped. |
-| Movement stuck at screen boundary | Needs review | Fixed a reproduced right edge lock on the travel walkway. The historical report does not identify a room or route. |
+| NEW-007 Andrus Sunday out-of-memory crash and unloadable autosave | Needs review | Per-frame script String churn cut about 110-fold; the affected save loads after `tools/repair_save_handles.py`. On 2026-12-07 the user compiled the branch build and played the repaired save through Monday and the motel to the credits. Long-session saves from this build are untested, and the engine's handle growth is reduced, not eliminated. Playthrough 1 did not record its build; the 2026-12-07 run used the branch build. |
+| Movement stuck at screen boundary | Needs review | Fixed a reproduced right edge lock on the travel walkway. Playthrough 1 passed a walkway trip without a cart; cart and invalid-position save recovery remain untested. The historical report does not identify a room or route. |
 | Cream-cheese preparation instructions / unavailable bagel ingredients | Unresolved | Historical reports with unclear cause; no fix is recorded. |
 | Occasional scripting error / unspecified second-day game-ending behavior | Unresolved | Reports lack actionable reproduction details; no fix is recorded. |
 | Register negative balance, failed opening, blocked transaction, and cash/save corruption reports | Unresolved | Historical reports beyond the specific R1–R4 reproduced fixes remain unresolved or unverified. |
@@ -40,12 +42,17 @@ This ledger collects historical player reports and tracks their status against t
 | C1 register animation cleanup / `too_many_active_buttons` reports | Unresolved | Cleanup behavior was investigated, but historical crash was not reproduced or confirmed fixed. |
 | C1 “The Three” crash report | Unresolved | Seeded milk-order checks passed, but the historical crash remains unresolved. |
 | M1 character scaling anomaly | Unresolved | Giant appearance was not reproduced; no fix is recorded. |
-| T1 Andrus tutorial uses the last passerby's speaker | Needs review | Timothy now delivers the reminder and price feedback after a street conversation. Seeded AGS checks passed. |
-| U2 gray sale button still active | Needs review | Sale option state now controls button input and the click handler checks the option; AGS 3.6.3.17 compiles successfully, while normal UI verification remains pending. |
+| T1 Andrus tutorial uses the last passerby's speaker | Needs review | Timothy now delivers the reminder and price feedback after a street conversation. Seeded AGS checks passed. Playthrough 1 reached Timothy's feedback, the motel, and the first sale, but passerby interactions were unavailable during pricing. The interrupted path and rejected-price path remain untested. |
+| U2 gray sale button still active | Verified | Playthrough 1 (2026-12-06), using Bramford as the reproduction case: the disabled purchase area appears blank rather than gray and ignores clicks; enabled merchant purchase works. |
 | U3 menu selection and price panel beyond 14 entries | Needs review | All 18 entries were reachable in seeded AGS checks. Acquisition and customer checkout through normal play remain pending. |
 | N2b Saturday school and Seth's weekend pickup | Needs review | The Saturday handoff and school guards passed seeded engine checks. A natural Friday-to-weekend playthrough remains pending. |
 | Product/content reports (hot dogs, blueberries, nutmeg) | Unresolved | Scope and cause remain unclear; no fix is recorded. |
 | Vinny unlock and other smaller UI/state anomalies | Unresolved | Historical anecdotal findings; no fixes are recorded. |
+| NEW-004 intermittent missing newspaper deliveries | Unresolved | Playthrough 1 saw missing deliveries on Wednesday and Friday. See [playthrough 1](#andrus-playthrough-1-2026-12-06). |
+| NEW-006 Meadow stands at the delivery location all day | Unresolved | Playthrough 1, Friday. Relationship to NEW-004 unproven. |
+| NEW-001 and NEW-003 clipped dialogue and Wednesday display | Unresolved | Playthrough 1 observations; causes not established. |
+| NEW-005 toothbrushing accepts arrows but not WASD | Unresolved | Playthrough 1 observation; no fix is recorded. |
+| NEW-002 cannot sleep after recovering the cat | Unresolved | Unconfirmed; verify sleep eligibility before changing behavior. |
 
 ## Reports from GitHub Issue 2
 
@@ -90,6 +97,38 @@ The project history documents AGS 3.4 compilation and a 32-bit color change for 
 - **History.** The pre-PR #6 revision `fe35cec` shows the same mixed artwork and stays on the carousel after Enter with the affected data. With clean progress it renders Melanie’s full card and advances to her story menu. The carousel room, progress loader, and confirmation routine did not change between that revision and the reported build.
 - **Fix.** The progress loader uses the unplayed state for missing or out-of-range character entries and preserves valid entries in the existing file format. The game applies progress changes in memory before writing the file.
 - **Validation.** The full project compiled in AGS 3.6.3.17 with the existing event linkage warnings. From a normal launch with the affected progress copied into an isolated profile, Right opened Melanie’s full card and Enter advanced to her story menu. Startup wrote the repaired progress values `0, 0, 0, 1`. The pre-PR #6 build rewrote a file containing only Andrus’s valid entry as `1, -1, -1, 1`. The fixed build wrote `1, 0, 0, 1` and also handled an absent file and a mix of valid and invalid entries.
+
+## Andrus playthrough 1 (2026-12-06)
+
+Source: [Andrus playthrough 1](cartlife_fix%20docs/Playthrough%20Summaries/andrus_playthrough_01_concise.md). The run was incomplete, blocked by the NEW-007 out-of-memory crash on Continue, and its tested build and revision were not recorded. Its observations are reconciled above and in the checklist. Causes for new reports remain open until reproduced; the playthrough does not establish one.
+
+**Priority:** NEW-007 first, then the delivery and Meadow reports (NEW-004 and NEW-006).
+
+### NEW-004 intermittent missing newspaper deliveries
+
+| Day | Conditions | Stack |
+| --- | --- | --- |
+| Wed | Awake near stand across night/day transition; contract held; leaving/reentering did not help | Missing |
+| Thu | Entered district at 6 a.m. | Present |
+| Fri | Awake at 5 a.m. outside stand district; renewed contract before arrival | Missing |
+| Sat | Woke at 8 a.m.; bus directly to stand | Present |
+| Sun (inferred) | Woke at 6 a.m.; went directly to stand | Present |
+
+- **Code.** The exact 5:00 a.m. delivery check, active-contract test, stack placement, and Friday contract expiration are at `GlobalScript.asc:3957–3962`. The handoff cited 3948–3953, which is the day-name block.
+- **Observed.** Sleeping through 5 a.m. appeared to work. Same-room occupancy is not necessary for failure. Friday contract state at exactly 5 a.m. is unconfirmed.
+- **Next check.** Compare awake and asleep clock processing, skipped minutes, stack placement and visibility, and Friday renewal. The expected result is one eligible delivery per day, with no duplicates or losses across save and load.
+
+### NEW-006 stuck Meadow
+
+- **Observed.** On Friday, after the morning contract payment, Meadow stood at the delivery location all day, and the papers were missing.
+- **Next check.** Inspect NPC scheduling, the special stand encounter, and stale movement or dialogue state alongside NEW-004. The relationship is unproven.
+
+### Other playthrough reports
+
+- **NEW-001.** Fourth and later dialogue lines are slightly clipped at the top, first noticed in the tutorial. No screenshot was kept.
+- **NEW-003.** Wednesday display is clipped; a screenshot was supplied in the test chat. Check every weekday. Do not assume a common cause with NEW-001.
+- **NEW-005.** Toothbrushing accepts arrow keys but not WASD. Add equivalent inputs and audit other minigames.
+- **NEW-002 (unconfirmed).** The player could not sleep after recovering the cat, and recovered the next day. It recurred with a full rest bar after waking near nightfall. Verify sleep eligibility before changing behavior, and consider explanatory feedback if the restriction is intended.
 
 ## Updating This Ledger
 
@@ -331,21 +370,31 @@ The strongest new evidence is about register interaction timing: both the develo
 - **Reproduction.** In AGS 3.6.3.17, start on the travel walkway (room 36) at `(620, 160)` with destination unset and move right at the walkway's normal speed. The exit fired at x=746, but the unknown destination left the vendor in the walkway. The vendor crossed the floor's right edge, fell below the room, and remained off-screen when turning left.
 - **Fix and validation.** Unavailable destinations now return to the travel map. A vendor restored below the walkway resumes at its entrance. Seeded AGS runs verified the unset and closed mall destinations return to the map, both valid exits still reach Franklin, and turning back before the right exit stays on the pavement. A save restored at `(730, 520)` recovered to `(21, 160)`. The normal map and walking flow remains on the checklist.
 
+## NEW-007 Andrus Sunday out-of-memory crash
+
+- **Report.** In [Andrus playthrough 1](cartlife_fix%20docs/Playthrough%20Summaries/andrus_playthrough_01_concise.md), a Sunday newspaper sale stuttered twice and then stopped with `Out of memory` at `CustomFunctions.asc` line 1148 (`Contains`) from `GlobalScript.asc` line 2880. Continue as Andrus then crashed on every load. The affected autosave and crash dump are kept unchanged in `cartlife_fix docs/Andrus-Sunday-OOM-Reproduction/`.
+- **Reproduction.** Loading that `agssave.001` in AGS 3.6.3.17 aborts while restoring the managed object pool, before any game script runs. The engine tries to allocate 1,319,898,935 bytes. The save holds 2,139 live script objects, but their handles reach 44,948,521.
+- **Cause.** In AGS 3.6.3.17 (and the current upstream 3.6 sources), `ManagedObjectPool::Remove` passes `IndexedObjectPool::Free` a reference to the slot's own handle, and `Free` clears the slot before releasing that index. The handle is therefore never returned for reuse, so every freed script object, including each temporary `String`, permanently consumes a handle and 20 bytes of the engine's slot table. Restoring a save sizes the table to the largest saved handle. Cart Life's `repeatedly_execute` created about 605 temporary Strings per frame: the TalkHang topic checks call `ListBox.Contains`, which reads every topic with `Items[i]`; the menu sync reads every menu entry; and about 180 price, cost, and stock labels were reformatted with `String.Format` every frame, even with their panels hidden. At 40 frames per second, that can reach tens of millions of handles within an hour. The slot table's growth then causes stutters and exhausts the 32-bit engine's memory, and any save made late in the session cannot be loaded. No save data was corrupt; only the handle numbers were too large.
+- **Change.** The TalkHang topic checks now run only after `boxadd()` adds a topic (GlobalInt 498). Each label is reformatted only while its panel is visible. The stock menu sync runs when stock, carried inventory, or menu size changes, and otherwise once a second (GlobalInts 495 and 497). Three no-op `Menu.Contains` calls were removed. Previously unused GlobalInts keep existing saves compatible; adding script globals would make old saves fail to restore. The engine defect itself is outside this repository and should be reported upstream.
+- **Save recovery.** `tools/repair_save_handles.py` renumbers live handles of 1,000,000 or more to unused low numbers, updates the single script reference to each, and writes a new file without touching the original. It refuses to write if any handle does not have exactly one script reference. For the affected save, it remapped 12 Strings and lowered the largest handle to 2,148. The output is `cartlife_fix docs/Andrus-Sunday-OOM-Reproduction/agssave.001.repaired`.
+- **Validation.** The full project compiled in AGS 3.6.3.17 with the existing event-linkage warnings. The original save still fails to load as described. The repaired save loads and play continues, using about 95–155 MB. A diagnostic copy saved a probe game every 300 frames from the repaired save: handle growth fell from about 605 per frame in the original scripts to about 5.5 per frame. In a 20-minute unattended run from the repaired save (38,400 frames), handles grew by about 6 per frame, reaching 235,872, and memory leveled off at about 179 MB after five minutes. At that rate, reaching the affected save's 44.9 million handles would take roughly 65 hours of continuous play. A save made at the end of that run loaded normally. Normal play from the repaired save through paying George $119 on Monday, entering the motel room, and reaching the credits remains on the checklist.
+- **Follow-up (2026-12-07).** The user compiled the branch build in AGS 3.6.3.17 and played from the repaired save through the credits. Time played and pauses were not recorded. This confirms the repaired-save path and the compiled build, but not new saves. The residual handle growth measured above (about 6 per frame) is much slower than before, but it is not zero. A save from a very long session on this build has not been tested for loadability.
+
 ## Remaining natural-play checks (full playthrough checklist)
 
 Seeded engine validation is recorded in each fix entry. These checks cover additional normal-play paths that have not been validated yet. For a failure, record the character, day and time, location, and what happened, and keep a save from just before it if available.
 
 ### Buy or Talk menu
 
-- [ ] **U2 — Disabled sale button.** Trigger the Buy or Talk menu with sale option 3 off. Confirm the button is gray, cannot be clicked, and does not open the sale dialogue. Repeat with sale option 3 on and confirm the sale action works. The code now sets Enabled/Clickable with the option and guards the handler; normal UI verification remains pending.
+- [x] **U2 — Disabled sale button.** Verified in playthrough 1 (2026-12-06) with Bramford as the reproduction case: the disabled purchase area appears blank rather than gray, ignores clicks, and enabled merchant purchase works. Trigger the Buy or Talk menu with sale option 3 off and confirm the disabled area cannot be clicked and does not open the sale dialogue. Repeat with sale option 3 on and confirm the sale action works.
 
 ### All vendors
 
-- [ ] **Travel walkway — Turn back near the right edge.** Pick a destination on the map and choose to walk. Near the right edge, turn left and confirm the vendor can walk back to the origin. Repeat and continue right to the selected destination. Try with a cart in tow and, if available, load a save made after the vendor fell below the walkway and confirm walking resumes at the entrance.
+- [ ] **Travel walkway — Turn back near the right edge.** Pick a destination on the map and choose to walk. Near the right edge, turn left and confirm the vendor can walk back to the origin. Repeat and continue right to the selected destination. Try with a cart in tow and, if available, load a save made after the vendor fell below the walkway and confirm walking resumes at the entrance. Playthrough 1 passed a no-cart turn-back and destination check; the cart and save-recovery checks remain.
 
-- [ ] **Bramford — Ask about Permits at the courthouse.** Learn the Permits topic and ask Bramford before acquiring a permit he considers. Confirm he finishes speaking and returns control to the topic list without the vendor declining automatically. Return with Collins and a permit he buys, such as Franklin. Verify only held permits are offered and “Not right now” can be chosen. Offer Collins, confirm the refusal leaves cash and stock unchanged, then sell the other permit for $50. Save and reload, then ask again to confirm the sold permit is absent.
+- [ ] **Bramford — Ask about Permits at the courthouse.** Learn the Permits topic and ask Bramford before acquiring a permit he considers. Confirm he finishes speaking and returns control to the topic list without the vendor declining automatically. Return with Collins and a permit he buys, such as Franklin. Verify only held permits are offered and “Not right now” can be chosen. Offer Collins, confirm the refusal leaves cash and stock unchanged, then sell the other permit for $50. Save and reload, then ask again to confirm the sold permit is absent. Playthrough 1 offered and sold Franklin, and asking again returned to the topic menu. The Collins refusal, multi-permit choice, and save/reload checks remain.
 
-- [ ] **R1 — Open the register during the key swing.** Start a cash sale through normal play. Click the key repeatedly during its initial swing, click again after it settles, and keep clicking while the drawer opens and the cash slides in. Confirm the order stays active with the cash intact. Make change and close the drawer, then complete a second sale. Repeat while holding the left button across each animation boundary. Releasing it should leave the register waiting for a fresh click.
+- [x] **R1 — Open the register during the key swing.** Verified in playthrough 1 (2026-12-06): rapid and held clicks across register animations; both sales completed. Start a cash sale through normal play. Click the key repeatedly during its initial swing, click again after it settles, and keep clicking while the drawer opens and the cash slides in. Confirm the order stays active with the cash intact. Make change and close the drawer, then complete a second sale. Repeat while holding the left button across each animation boundary. Releasing it should leave the register waiting for a fresh click.
 
 - [ ] **Kyam's repeat orders.** Serve Kyam once, then offer only Pipeline Crest and Pipeline Rinse at different affordable prices. On return visits where he asks for whatever is available, confirm that he can pick either drink. Complete a sale for each and verify preparation, register price, and the stock deduction match the item he named.
 - [ ] **U3 — Price menu paging and customer selection.** Stock 15 or more products through normal shopping, equipment purchases, and baking. Open the price panel, move between pages, and open an editable item on page two. Complete a customer order for a product beyond the first 14. Sell out of a specialty batch and verify its row disappears, paging goes away when the menu drops to 14 products, and save/reload preserves the available products. A seeded AGS run passed selection, dispatch, paging, and depletion checks.
@@ -353,13 +402,14 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 - [ ] **H1 — Match Logan’s topping quote and register price.** Set a hot dog to $1 and chili to $0.01 in the price menu. Confirm an accepted Chili Dog quotes the one-cent surcharge and rings up at $1.01. Set chili and jalapenos to $0.25 each, set the other toppings to free, and verify a customer who accepts an Everything Dog sees $1.50 in the dialogue, at checkout, and in the income log. Repeat with a paid sauerkraut offer and confirm it is charged and used only when accepted. Seeded checks passed. Verify with normal customer arrivals and register input.
 - [ ] **F1 — Normal hot-dog sale stock flow.** As Logan (F2 at character selection), buy buns and complete plain and topped hot-dog sales. Each completed dog should consume one bun and one hot dog. Save and reload with one bun left, sell it, and confirm the bun item disappears and another hot-dog order is unavailable. Buy more buns and confirm sales resume. Refused and cancelled orders should leave stock unchanged. Seeded engine checks covered all seven checkout variants and last-bun cleanup; normal input, restocking, save/load, and the next order remain to be checked.
 - [ ] **F1 — Normal bun inventory flow.** Buy buns, eat down to the last one, save and reload, then eat it. Further eating must not grant nutrition or drive stock below zero. Buy another box and confirm eating works again. Also eat a whole hot dog with one bun and confirm the bun item disappears. Seeded tests covered eating and exhaustion, but used seeded stock rather than a purchase or loaded save.
-- [ ] **N1 — Natural cat-search playthrough.** On day two, visit the motel office before Su Chin comes out and again after she appears; verify her conversation and cat-search progression, including after save/reload. Seeded engine scenarios verified the sequence and recovery from a missing-character save.
+- [ ] **N1 — Natural cat-search playthrough.** On day two, visit the motel office before Su Chin comes out and again after she appears; verify her conversation and cat-search progression, including after save/reload. Seeded engine scenarios verified the sequence and recovery from a missing-character save. Playthrough 1 advanced the cat search normally, but the motel office was locked during the attempted office-entry step; retry the office visits.
 - [ ] **N2 — Natural custody and school schedule.** After Seth's Saturday pickup, close the inventory menu, save/reload, and reenter the house. Confirm Laura stays away. On a weekday with custody, verify menu close places Laura at the door and complete the school dialogue and trip.
 - [ ] **N2b — Natural Saturday handoff.** Save on Friday night with Melanie retaining custody. On Saturday, check that Laura does not offer a school trip. Leave and reenter the house before 8 a.m., then stay home to see Seth collect Laura once at 8. Reload the Friday save and be out at 8 a.m. Confirm Laura is with Seth when Melanie returns and the scene does not replay. Visit the school at 4 p.m. and confirm Laura is absent.
 
 ### Andrus
 
-- [ ] **T1 — Resume the tutorial after a passerby conversation.** Start a new game as Andrus and stock the newspaper stand. When Timothy prompts you to open the menu, speak to Bramford or another nearby character and end the conversation. Ask for the reminder at the stand, then open the menu, set the paper price, and close it. Timothy should deliver both the reminder and the feedback. Try a low or high price first and confirm the menu can be reopened. Correct the price to $1, receive the Franklin permit, continue to the motel, and complete the first newspaper sale.
+- [x] **NEW-007 — Finish the run from the recovered Sunday save.** Copy `cartlife_fix docs/Andrus-Sunday-OOM-Reproduction/agssave.001.repaired` into the game's save folder as `agssave.001`, keeping the original elsewhere. Continue as Andrus and confirm Sunday loads without stutter or crash. Sell papers for at least an hour of real time, then save and reload. Pay George $119 on Monday, enter the motel room, and reach the credits. Note any long pauses, the time played, and keep the last save if memory errors return. Reported 2026-12-07: the user compiled the branch build and reached the credits from the repaired save. Time played and pauses were not recorded.
+- [ ] **T1 — Resume the tutorial after a passerby conversation.** Start a new game as Andrus and stock the newspaper stand. When Timothy prompts you to open the menu, speak to Bramford or another nearby character and end the conversation. Ask for the reminder at the stand, then open the menu, set the paper price, and close it. Timothy should deliver both the reminder and the feedback. Playthrough 1 reached the motel and first sale, but passerby interactions were unavailable during pricing, so the interrupted path is untested. Rejection occurs at $0.49 or less and at $1.50 or more; $0.50 through $1.49 is accepted. Try a rejected price first and confirm the menu can be reopened. Correct the price to $1, receive the Franklin permit, continue to the motel, and complete the first newspaper sale.
 
 ### Melanie
 
@@ -375,6 +425,7 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 ## Future UI improvements
 
 - Add AM/PM indicators to the transit menu times so players can tell morning and evening departures apart.
+- Add a persistent map marker for Andrus's newspaper stand (UI-001 from playthrough 1). The Vinny cart marker logic may serve as a model.
 - Consider adding Logan as the fourth vendor in the character-select carousel, with a question mark while locked. One earlier idea was to unlock him after Andrus's and Melanie's playthroughs and a qualifying Vinny checkpoint; the unlock structure remains undecided (see the Logan campaign epic below).
 
 ## Future development

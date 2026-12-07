@@ -54,6 +54,12 @@ import function nocups();
 import function nomeat();
 // Keep the agreed topping in the existing save data during preparation.
 #define EVERYTHING_DOG_KRAUT 499
+// Set to 1 once the topic list has been checked for unwanted names. boxadd()
+// clears it, so the per-frame check only runs after a topic is added.
+#define TOPIC_SCAN_DONE 498
+// Menu sync throttle state in GlobalScript repeatedly_execute (see the comment there).
+#define MENU_SYNC_SIGNATURE 497
+#define MENU_SYNC_FRAMES 495
 import function Toppins(this Character*);
 import function customerbreakaway();
 import function Permitcheck();
