@@ -3365,7 +3365,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu1</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu1_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3407,7 +3407,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu3</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu3_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3449,7 +3449,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu2</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu2_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3491,7 +3491,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu4</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu4_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3533,7 +3533,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu5</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu5_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3575,7 +3575,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu6</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu6_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3617,7 +3617,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu7</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu7_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3659,7 +3659,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu9</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu9_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3701,7 +3701,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu11</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu11_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3743,7 +3743,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu13</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu13_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3785,7 +3785,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu8</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu8_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3827,7 +3827,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu10</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu10_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3869,7 +3869,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu12</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu12_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -3911,7 +3911,7 @@
                 <MouseoverImage>0</MouseoverImage>
                 <Name>menu14</Name>
                 <NewModeNumber>0</NewModeNumber>
-                <OnClick>menu14_OnClick</OnClick>
+                <OnClick>PriceMenuEntry_OnClick</OnClick>
                 <PaddingX>1</PaddingX>
                 <PaddingY>1</PaddingY>
                 <PushedBackgroundColor>0</PushedBackgroundColor>
@@ -51000,7 +51000,7 @@ stop
                 <ID>3</ID>
                 <Say>False</Say>
                 <Show>False</Show>
-                <Text xml:space="preserve">Sell Permit: Collins District ($50.00)</Text>
+                <Text xml:space="preserve">Offer Permit: Collins District</Text>
               </DialogOption>
               <DialogOption>
                 <ID>4</ID>

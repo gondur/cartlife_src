@@ -8,7 +8,8 @@ This ledger collects historical player reports and tracks their status against t
 
 | Bug | Status | Notes |
 | --- | --- | --- |
-| Baseline AGS compilation blockers (`SetGlobalInt`, malformed string, startup brace) | Needs review | Fixed and project compilation verified; runtime startup/character selection check remains pending. |
+| Baseline AGS compilation blockers (`SetGlobalInt`, malformed string, startup brace) | Verified | The full project compiles and starts in AGS 3.6.3.17. |
+| Character selection shows idle artwork over the selected portrait and ignores Enter | Verified | The full card and Enter-to-start flow work with a copy of the affected progress file. |
 | B1a preparation quiz crash with four menu entries | Needs review | Fixed and seeded preparation tests passed; natural customer-driven flow remains pending. |
 | B1b cream cheese order identity, price, and stock | Needs review | Fixed in seeded engine checks. Normal shopping and checkout remain to be checked. |
 | Q1 customer queue overflow and departure handling | Needs review | Fix is in the repository; natural arrival of the full-queue state remains unchecked. |
@@ -81,7 +82,14 @@ The project history documents AGS 3.4 compilation and a 32-bit color change for 
 - Expected: the room compiles with the legacy global-integer functions used throughout the game available.
 - Cause and change: object-based scripting enforcement hides the legacy API declarations. Set `EnforceObjectBasedScript=False` in `Game.agf`, restoring the existing engine functions and shared global-integer storage without changing room logic.
 - Additional baseline blockers exposed by the first rebuild: `CustomFunctions.asc:9451` had a duplicated `"); blab1();` suffix causing an unterminated string, and `GlobalScript.asc:667` prematurely closed the Vinny startup branch, placing the later public-startup `if` outside `game_start`. Removed the duplicated suffix and the extra closing brace.
-- Validation: an isolated copy of the updated project compiled successfully with AGS `3.6.3.17` (exit code 0); room 1 saved successfully. AGS still reports event-handler linkage warnings, including missing and unlinked handlers, which are outside this build fix. Runtime character-selection validation is pending; this is a verified compilation fix, not a verified gameplay fix.
+- Validation: an isolated copy of the updated project compiled successfully with AGS `3.6.3.17` (exit code 0); room 1 saved successfully. AGS still reports existing event-handler linkage warnings. See the character selection check below for startup validation.
+
+### Character selection with invalid progress (2026-12-06)
+
+- **Reproduction.** In an isolated AGS 3.6.3.17 build, use a copy of the affected `data.dat` with `-1` for Andrus, Melanie, and Vinny and `1` for the bonus flag. Let the opening animation finish and press Right. The portrait changes, but the idle artwork remains visible behind it. Pressing Enter leaves the game on the selection screen.
+- **History.** The pre-PR #6 revision `fe35cec` shows the same mixed artwork and stays on the carousel after Enter with the affected data. With clean progress it renders Melanie’s full card and advances to her story menu. The carousel room, progress loader, and confirmation routine did not change between that revision and the reported build.
+- **Fix.** The progress loader uses the unplayed state for missing or out-of-range character entries and preserves valid entries in the existing file format. The game applies progress changes in memory before writing the file.
+- **Validation.** The full project compiled in AGS 3.6.3.17 with the existing event linkage warnings. From a normal launch with the affected progress copied into an isolated profile, Right opened Melanie’s full card and Enter advanced to her story menu. Startup wrote the repaired progress values `0, 0, 0, 1`. The pre-PR #6 build rewrote a file containing only Andrus’s valid entry as `1, -1, -1, 1`. The fixed build wrote `1, 0, 0, 1` and also handled an absent file and a mix of valid and invalid entries.
 
 ## Updating This Ledger
 
