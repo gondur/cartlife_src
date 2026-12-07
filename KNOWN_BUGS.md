@@ -4,7 +4,7 @@ This ledger collects historical player reports and tracks their status against t
 
 ## Bug status summary
 
-**Unresolved** means no fix has been made; diagnosis or documentation alone does not change this status. **Needs review** means a fix is in the repository, but a full manual playthrough check is still pending. **Verified** means the fix has passed that manual playthrough check. Seeded engine probes and compilation are recorded below, but do not by themselves complete the manual review.
+**Unresolved** means no fix has been made; diagnosis or documentation alone does not change this status. **Needs review** means a fix is in the repository, but a full manual playthrough check is still pending. **Verified** means the fix has passed that manual playthrough check. **Closed (not a bug)** means the reported behavior was traced to intended code and needs no fix or review. Seeded engine probes and compilation are recorded below, but do not by themselves complete the manual review.
 
 | Bug | Status | Notes |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ This ledger collects historical player reports and tracks their status against t
 | NEW-001 and NEW-003 clipped dialogue and Wednesday display | Unresolved | Playthrough 1 observations; causes not established. |
 | NEW-005 toothbrushing accepts arrows but not WASD | Needs review | Fixed and passed seeded AGS 3.6.3.17 checks for Andrus and Melanie with WASD and arrows; `master` failed with WASD. Real keyboard input and natural bedtime flow remain pending. |
 | WASD parity for the coffee minigame and carousel; door-region menu guards | Needs review | Fixed and passed seeded AGS checks: Americano grind-to-serve and carousel A/D, and the room 12 door ignores Up while gMake is open (master opened it). Other drinks, real keyboard input, and the other door rooms (only compiled) remain pending. |
-| NEW-002 cannot sleep after recovering the cat | Unresolved | Unconfirmed; verify sleep eligibility before changing behavior. |
+| NEW-002 cannot sleep after recovering the cat | Closed (not a bug) | Intended rest gate: the motel bed only offers sleep when the rest bar is below 60 of 120 (`room7.asc:778`). The player's bar was full. See [NEW-002](#other-playthrough-reports). |
 
 ## Reports from GitHub Issue 2
 
@@ -171,7 +171,7 @@ Source: [Andrus playthrough 1](cartlife_fix%20docs/Playthrough%20Summaries/andru
 - **NEW-003.** Wednesday display is clipped; a screenshot was supplied in the test chat. Check every weekday. Do not assume a common cause with NEW-001.
 - **NEW-005.** Toothbrushing accepts arrow keys but not WASD. Fixed: A and D now alternate the brushing strokes like Left and Right, and S works as Down for the spit step in `cartlife/GlobalScript.asc` (toothbrushing block). Audit other minigames for the same gap.
 - **WASD validation (2026-12-07).** An isolated copy routed `IsKeyPressed` through a scripted per-frame key table and was compiled from both this branch (`1b9799a`) and `master` in AGS 3.6.3.17. The branch passed all cases with 0 failures; `master` failed 7. Cases: Andrus and Melanie toothbrushing strokes and spit with WASD and arrows; Right+A or D+Left held together does not count as a stroke (`master` counted Right+A); the Americano coffee sequence through all 10 steps; the character-select carousel with A/D; and room 12 region 1 with `gMake` open, where Up opened the door 3 times on `master` and was blocked on the branch, while W and Up still open it with the menu closed. The scripted 65/68/83 keys were read by the `eKeyA`/`eKeyD`/`eKeyS` code, confirming those constants. Not covered: real keyboard input through the engine, reaching the minigames through normal play, the countdown and botch timing, the Latte/Mocha/Cappuccino finishing keys, and the guard fix in rooms 2, 5, 7, 17, 20, 22, 32 and 34, which was only compiled. Observation on both builds: Melanie's spit leaves the toothbrush button on sprite 8220, the frame Andrus's spit reaches; not checked on screen.
-- **NEW-002 (unconfirmed).** The player could not sleep after recovering the cat, and recovered the next day. It recurred with a full rest bar after waking near nightfall. Verify sleep eligibility before changing behavior, and consider explanatory feedback if the restriction is intended.
+- **NEW-002 (closed, not a bug, 2026-12-07).** The player could not sleep after recovering the cat. It recurred with a full rest bar after waking near nightfall. Source review: the motel bed (`room7.asc:778`, `region8_Standing`) starts `dSleep` only when `vitality.Width<60` (bar maximum 120) and otherwise does nothing, with no message. Other beds use the same gate (`room2.asc:599`, `room6.asc:155`, `room9.asc:63`). While kicked out, sleeping at the stand is offered only when `vitality.Width<=40` (`GlobalScript.asc:3674`). A full bar therefore blocks sleep by design. Possible polish, not tracked as a bug: show a "not tired" message when the gate refuses.
 
 ## Updating This Ledger
 

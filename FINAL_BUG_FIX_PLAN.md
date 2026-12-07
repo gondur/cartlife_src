@@ -15,8 +15,9 @@ Status source: the `KNOWN_BUGS.md` summary table on `master` at `278530e`. Thirt
 | Bug | Known information | Next step |
 | --- | --- | --- |
 | NEW-004 intermittent missing newspaper deliveries | **Fixed, Needs review.** Both days reproduced. Wednesday: a bus ride started between 4 and 5 a.m. skipped the exact 5:00 minute the delivery checked. Friday: a wake between midnight and 2:59 a.m. expired the contract before the 5 a.m. delivery (`room29.asc`). Delivery now runs once per day at or after 5 a.m. in `GlobalScript.asc`, with a room-entry safety net that restores a delivered stack if it goes missing. The fix and seeded validation are in `KNOWN_BUGS.md`. | Run the NEW-004 checklist item in normal play. |
-| NEW-006 Meadow stands at the delivery location all day | Friday, after the morning contract payment; papers also missing. The missing papers are explained by NEW-004's Friday expiry; Meadow's behavior is not. | Inspect NPC scheduling, the special stand encounter and stale movement/dialogue state. |
-| NEW-002 cannot sleep after recovering the cat | Unconfirmed. Recurred with a full rest bar after waking near nightfall. Same arc as N1. | Verify sleep eligibility first; if the restriction is intended, add explanatory feedback only. |
+| NEW-006 Meadow stands at the delivery location all day | **Fixed, Needs review** (`1d252aa`, #34). Re-picking a passerby already walking in the room re-locked their view and froze them; a misplaced `else` also put Meadow in Franklin's passerby list. | Run the NEW-006 checklist item in normal play. |
+| NEW-008 Vinny stuck in front of the stand | **Unresolved.** Logged with #34. Vinny walked up to offer the permit swap while orders were being taken and stayed frozen after the queue emptied; closing the stand released him. Not the NEW-006 cause: his visit bypasses the passerby spawner. | Find the real-play path that leaves him stopped with no queue slot. |
+| NEW-002 cannot sleep after recovering the cat | **Closed, not a bug.** The motel bed only offers sleep below 60 of 120 rest (`room7.asc:778`); the player's bar was full. | None. |
 | NEW-001 / NEW-003 clipped dialogue / Wednesday display | NEW-001: fourth and later dialogue lines clipped at the top, first seen in the tutorial, no screenshot kept. NEW-003: Wednesday display clipped, screenshot is in the test chat. Do not assume a shared cause. | Reproduce each; check every weekday for NEW-003. Cosmetic, low severity. |
 
 ### Tier 2: register and money cluster (one batch)
@@ -42,8 +43,8 @@ Shared code area: `GlobalScript.asc` around 14300-14590 (`changebillslot`, `chan
 
 ### Recommended order
 
-1. NEW-006 (NEW-004 is fixed and awaiting its playthrough check).
-2. NEW-002, then NEW-001/NEW-003.
+1. NEW-008 (NEW-004 and NEW-006 are fixed and awaiting playthrough checks; NEW-002 is closed as intended behavior).
+2. NEW-001/NEW-003.
 3. Register cluster (Tier 2), starting with the Needs-review playthrough checks.
 4. Content audit (B2 and the product reports).
 5. Remaining Tier 3 rows, driven by future playthrough evidence.
