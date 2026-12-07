@@ -60,6 +60,9 @@ import function nomeat();
 // Menu sync throttle state in GlobalScript repeatedly_execute (see the comment there).
 #define MENU_SYNC_SIGNATURE 497
 #define MENU_SYNC_FRAMES 495
+// NEW-004: dayspassed+1 of the last day Andrus's 5 a.m. papers were handled; negative if
+// none were delivered that day (0 = unset, as in saves made before this fix). See GlobalScript.
+#define PAPER_DELIVERY_DAY 494
 import function Toppins(this Character*);
 import function customerbreakaway();
 import function Permitcheck();

@@ -2,9 +2,53 @@
 
 Prepared 2026-12-03 against revision `2e90c207bd6b41460fda7fd487b001d4dc6a8d87` with AGS editor and Windows engine 3.6.3.17.
 
-This is the execution entry point for a future coding agent. Implementation requires a later user instruction. The current work covers investigation and planning. Comparison edits were made in temporary copies. Repository gameplay scripts, project settings, rooms and assets were preserved.
+This is the execution entry point for a coding agent. The original investigation (2026-12-03) was planning only; most work packages have since been implemented and are tracked in [KNOWN_BUGS.md](KNOWN_BUGS.md). The section "Remaining unresolved bugs (2026-12-07)" below supersedes the original execution order for what is left to do.
 
 Use [BUG_FIX_PLAN.md](cartlife_fix%20docs/Archive/BUG_FIX_PLAN.md) for detailed register, bagel, inventory and warning analysis. Use [COMPLEX_BUG_DIAGNOSIS.md](cartlife_fix%20docs/Archive/COMPLEX_BUG_DIAGNOSIS.md) for tracing instructions and [KNOWN_BUGS.md](KNOWN_BUGS.md) for report provenance and reproduction status. The findings here supersede earlier statements that the cases below had only source evidence or required a larger-model handoff. Historical reports can describe several independent defects.
+
+## Remaining unresolved bugs (2026-12-07)
+
+Status source: the `KNOWN_BUGS.md` summary table on `master` at `278530e`. Thirteen rows are **Unresolved** (no fix made). Everything else is Verified or Needs review, and most Needs-review rows wait on natural-play checks in the ledger checklist, not on code. This plan was assembled from the ledger without new investigation or diagnosis.
+
+### Tier 1: concrete observations with code leads (do first)
+
+| Bug | Known information | Next step |
+| --- | --- | --- |
+| NEW-004 intermittent missing newspaper deliveries | **Fixed, Needs review.** Both days reproduced. Wednesday: a bus ride started between 4 and 5 a.m. skipped the exact 5:00 minute the delivery checked. Friday: a wake between midnight and 2:59 a.m. expired the contract before the 5 a.m. delivery (`room29.asc`). Delivery now runs once per day at or after 5 a.m. in `GlobalScript.asc`, with a room-entry safety net that restores a delivered stack if it goes missing. The fix and seeded validation are in `KNOWN_BUGS.md`. | Run the NEW-004 checklist item in normal play. |
+| NEW-006 Meadow stands at the delivery location all day | Friday, after the morning contract payment; papers also missing. The missing papers are explained by NEW-004's Friday expiry; Meadow's behavior is not. | Inspect NPC scheduling, the special stand encounter and stale movement/dialogue state. |
+| NEW-002 cannot sleep after recovering the cat | Unconfirmed. Recurred with a full rest bar after waking near nightfall. Same arc as N1. | Verify sleep eligibility first; if the restriction is intended, add explanatory feedback only. |
+| NEW-001 / NEW-003 clipped dialogue / Wednesday display | NEW-001: fourth and later dialogue lines clipped at the top, first seen in the tutorial, no screenshot kept. NEW-003: Wednesday display clipped, screenshot is in the test chat. Do not assume a shared cause. | Reproduce each; check every weekday for NEW-003. Cosmetic, low severity. |
+
+### Tier 2: register and money cluster (one batch)
+
+Shared code area: `GlobalScript.asc` around 14300-14590 (`changebillslot`, `changeslot`, `changeclimbing`). R1-R4 and C1 already fixed the reproduced defects there, so first sort which reported symptoms they cover. Playthrough checks for R2, R3/R4, C1 and Q1 may close rows without new code.
+
+| Bug | Known information |
+| --- | --- |
+| Georgetonian papers, other missing change, denomination workaround | Only named in Steam threads, no steps. Denomination workaround: switching denominations worked; one reply speculates inefficient combinations are rejected. R3/R4 moved the Georgetonian shortcut onto the shared payment setup, so it may be partly covered. |
+| Register negative balance, failed opening, blocked transaction, cash/save corruption | Reports: registers not refilling, locked drawer, waiting about 20 s for timeout before backing out, a $6.25 coffee sale with customers paying only up to $5 blocking backing out, one save "completely screwed". Overlaps R1-R4. |
+| Register crash serving three customers; inconsistent daughter state | Crash reported as Melanie serving three customers (see C1 The Three, Needs review). Daughter appeared to be at the ex-husband's home yet still available for school (see N2/N2b, Needs review). Re-read those fixes before treating this as new. |
+
+### Tier 3: content audit and vague reports (last, mostly triage)
+
+| Bug | Known information |
+| --- | --- |
+| Cream-cheese preparation instructions / unavailable bagel ingredients | A player found no blend action for cream cheese; another claims blueberries, garlic and cheddar were unavailable. May be missing content. Compare recipes against vendor stock. |
+| Product/content reports (hot dogs, blueberries, nutmeg) | Developer says to avoid hot dogs (except Logan's) and not to look for blueberries or nutmeg. Merge with the item above as one content-availability audit (see B2). |
+| Vinny unlock and smaller UI/state anomalies | Anecdotal, build-specific. The grayed sale button (U2) and full-size characters (M1) are handled separately. See U4. |
+| "Fatality" source comment | `CustomFunctions.asc:9758` says it seemed fixed in an April 30 update. Not runtime-verified; no symptom recorded. Closure and approaching-customer controls passed (C1). |
+| Historical broken tutorial after a passerby | The speaker mix-up is fixed under T1. This row is the unspecified leftover. Wait for the T1 interrupted and rejected-price playthrough paths. |
+| Occasional scripting error / unspecified second-day game-ending | No error text, steps or room. Capture the full AGS error, room and preceding actions if it recurs; otherwise leave parked. |
+
+### Recommended order
+
+1. NEW-006 (NEW-004 is fixed and awaiting its playthrough check).
+2. NEW-002, then NEW-001/NEW-003.
+3. Register cluster (Tier 2), starting with the Needs-review playthrough checks.
+4. Content audit (B2 and the product reports).
+5. Remaining Tier 3 rows, driven by future playthrough evidence.
+
+Each fix follows the completion rules below and the ledger's rule: a status becomes Verified only after in-game validation, with build, steps and results recorded.
 
 ## Evidence and limits
 
@@ -13,6 +57,8 @@ The baseline project compiled with existing event-handler warnings. Diagnostic b
 The temporary evidence directory for this pass is `C:\Users\popcheese\AppData\Local\Temp\CartLife-investigation-1796319826358`. Each case has `trace.txt`, `stdout.txt`, `stderr.txt` and a flag selecting the scenario. The `project` subdirectory contains the diagnostic source and build. Earlier Su Chin and Laura comparisons are in `C:\Users\popcheese\AppData\Local\Temp\CartLife-N1-1796318863561`. Temporary files may be cleared by Windows. The durable outcomes and reproduction recipes are recorded below and in the ledger.
 
 ## Execution order and completion rules
+
+The table below is the original 2026-12-03 order and is retained as history. Packages 1-9 have been implemented (see `KNOWN_BUGS.md` for status); package 10 is covered by the section above.
 
 | Order | Work package | Dependencies |
 | --- | --- | --- |

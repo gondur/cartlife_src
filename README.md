@@ -102,6 +102,7 @@ ALSO: This game uses the font "HOOGE" by Nicholay Dubina and Craig Kroeger, whic
 ## Changelog
 
 - ##### Unreleased
+    - Fixed Andrus's newspapers sometimes not being delivered. Taking the bus between 4 and 5 a.m. skipped past the 5:00 delivery, and waking before 3 a.m. on Friday expired the contract before it. Papers now arrive once a day at or after 5 a.m., and Friday's contract expires right after they arrive. Afternoon and evening naps no longer leave an extra free stack.
     - Fixed characters on the travel walkway suddenly growing to giant size. Clarence or a passerby already on the walkway lost their reduced scale when picked again as a passerby. They now keep it.
     - Fixed register and menu button animations being left running after room changes. The animation cleanup skipped the buttons of every window after the first, so they piled up and could trigger a "too many active buttons" error.
     - Fixed Andrus's Sunday out-of-memory crash and the autosave that crashed on every load. The game now creates about 110 times fewer temporary script strings per frame, avoiding a handle leak in AGS 3.6.3.17. `tools/repair_save_handles.py` repairs saves already affected.

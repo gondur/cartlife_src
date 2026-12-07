@@ -47,7 +47,7 @@ This ledger collects historical player reports and tracks their status against t
 | N2b Saturday school and Seth's weekend pickup | Needs review | The Saturday handoff and school guards passed seeded engine checks. A natural Friday-to-weekend playthrough remains pending. |
 | Product/content reports (hot dogs, blueberries, nutmeg) | Unresolved | Scope and cause remain unclear; no fix is recorded. |
 | Vinny unlock and other smaller UI/state anomalies | Unresolved | Historical anecdotal findings; no fixes are recorded. |
-| NEW-004 intermittent missing newspaper deliveries | Unresolved | Playthrough 1 saw missing deliveries on Wednesday and Friday. See [playthrough 1](#andrus-playthrough-1-2026-12-06). |
+| NEW-004 intermittent missing newspaper deliveries | Needs review | Both reported days are reproduced and fixed. On Wednesday, a bus ride started between 4 and 5 a.m. jumped past the exact 5:00 minute the delivery checked. On Friday, waking between midnight and 2:59 a.m. expired the contract before the 5 a.m. delivery. Delivery now runs once per day at or after 5 a.m., and entering the stand's room restores a delivered stack that has gone missing. Seeded AGS 3.6.3.17 checks passed, and `master` failed both cases. See [NEW-004](#new-004-intermittent-missing-newspaper-deliveries). |
 | NEW-006 Meadow stands at the delivery location all day | Unresolved | Playthrough 1, Friday. Relationship to NEW-004 unproven. |
 | NEW-001 and NEW-003 clipped dialogue and Wednesday display | Unresolved | Playthrough 1 observations; causes not established. |
 | NEW-005 toothbrushing accepts arrows but not WASD | Needs review | Fixed and passed seeded AGS 3.6.3.17 checks for Andrus and Melanie with WASD and arrows; `master` failed with WASD. Real keyboard input and natural bedtime flow remain pending. |
@@ -114,14 +114,37 @@ Source: [Andrus playthrough 1](cartlife_fix%20docs/Playthrough%20Summaries/andru
 | Sat | Woke at 8 a.m.; bus directly to stand | Present |
 | Sun (inferred) | Woke at 6 a.m.; went directly to stand | Present |
 
-- **Code.** The exact 5:00 a.m. delivery check, active-contract test, stack placement, and Friday contract expiration are at `GlobalScript.asc:3957–3962`. The handoff cited 3948–3953, which is the day-name block.
-- **Observed.** Sleeping through 5 a.m. appeared to work. Same-room occupancy is not necessary for failure. Friday contract state at exactly 5 a.m. is unconfirmed.
-- **Next check.** Compare awake and asleep clock processing, skipped minutes, stack placement and visibility, and Friday renewal. The expected result is one eligible delivery per day, with no duplicates or losses across save and load.
+- **Code.** While Andrus is awake, a check in `GlobalScript.asc` (just after the day-name block) placed the stack only during the exact 5:00 a.m. minute, then expired the contract on Friday. Sleep is handled in `room29.asc`: the clock stops, and the wake code sets the new time and decided separately whether a paper was due.
+- **Reproduction (Wednesday).** The reported route, awake near the stand overnight, still delivered on `master`. A different route reproduced a missing Wednesday delivery. An isolated AGS 3.6.3.17 debug-start build (`superd` 1) ran on `master` with yesterday's stack already stocked. Andrus boarded the bus at the motel at 4:31 a.m. Wednesday and rode to Franklin. A bus ride adds an hour, so the clock went from 4:31 to 5:31 and never showed 5:00. No stack arrived that day. "Back to sleep" on waking adds an hour in the same way.
+- **Reproduction (Friday).** Andrus slept at 6:30 p.m. Thursday and woke in the motel at 2:31 a.m. Friday. On `master` the contract had already expired at wake (`Contract_Bad`, GlobalInt 12 = 3). At 5:00 a.m. the check found no contract, so no stack arrived. This matches the report: awake at 5 a.m. outside the district, then renewing, and renewal never delivers a paper.
+- **Cause.** Two faults. First, the awake check fired only during the exact 5:00 minute, so any one-hour jump started between 4:00 and 4:59 a.m. skipped the day's papers. Second, the wake code expired Friday's contract during the midnight rollover, before Friday's 5 a.m. delivery. Its own delivery covered only wakes from 3 to 11, so any Friday wake from midnight to 2:59 a.m. lost that day's papers. The 3–11 test also ignored AM/PM, so a 3–11 p.m. wake dropped an extra stack. Room 5 dropped one more on every wake there, whatever the time or contract state.
+- **Change.** The `GlobalScript.asc` check now delivers once per day, on the first frame at or after 5 a.m., whatever moved the clock there. It records the day it handled in GlobalInt 494 (`PAPER_DELIVERY_DAY` in `CustomFunctions.ash`), an unused slot, so older saves still load. The marker is negative when no contract was held at 5 a.m. and no papers were delivered. A save made before this fix has no marker. On load, today counts as handled if it is already past 5 a.m., which avoids a second stack. Friday's expiry now happens right after Friday's delivery. The wake deliveries and the midnight Friday expiry in `room29.asc` were removed, and so was the wake drop in `room5.asc`. Waking after 5 a.m. is now covered by the same daily check. As a safety net for the Wednesday report, whose exact route was not reproduced, `on_event` in `GlobalScript.asc` checks the stack when Andrus enters the stand's room. If today's papers were delivered but the stack is neither at the stand nor stocked (room 1), it is put back. No known code moves it elsewhere, and a stocked stack is never replaced, so this cannot give free papers. Each change has a short comment.
+- **Validation.** The full project compiled in AGS 3.6.3.17 with the existing event-linkage warnings. Each probe logged every stack move and contract change. In every case yesterday's stack had already been stocked.
+
+  | Case | `master` | Fixed |
+  | --- | --- | --- |
+  | Bus at 4:31 a.m. Wednesday, motel to Franklin | No stack | Stack at 5:31 on arrival |
+  | Bus at 4:31 a.m. Friday, motel to Franklin | — | Stack at 5:31, then contract expired |
+  | Sleep 6:30 p.m. Thursday, wake 2:31 a.m. Friday | Contract expired at wake; no stack | Stack at 5:00; contract expired at 5:00 |
+  | Sleep 8:30 p.m. Thursday, wake 4:31 a.m. Friday | — | Stack at 5:00; contract expired at 5:00 |
+  | Sleep 10:30 p.m. Thursday, wake 6:31 a.m. Friday | — | Stack and expiry at wake |
+  | Sleep 4:30 a.m. Friday, wake 12:30 p.m. | — | Stack and expiry at wake |
+  | Sleep 6:30 p.m. Tuesday, wake 2:31 a.m. Wednesday | Stack at 5:00 | Stack at 5:00; contract kept |
+  | Sleep 9:30 a.m. Wednesday, wake 5:30 p.m. | Extra stack at wake | No stack |
+  | Awake at the stand from 4:58 a.m. Wednesday | Stack at 5:00 | Stack at 5:00 |
+  | Awake overnight across midnight | Stack at 5:00 | Stack at 5:00 |
+  | Playthrough's repaired save, loaded at 6:09 a.m. | — | No duplicate stack; next day's stack at 5:00 |
+  | Safety net: delivered today, stack lost, walk into Franklin at 6:07 a.m. | — | Stack restored on entry |
+  | Safety net: delivered today, stack stocked | — | No move |
+  | Safety net: no delivery today (no contract at 5 a.m.), stack lost | — | No move |
+
+- **Not covered.** "Back to sleep" across 5 a.m. (it uses the same one-hour jump as the bus, which passed), waking at the stand after being kicked out of the motel (only compiled), save and load across 5 a.m., and normal play. These remain on the checklist. An old save loaded before 5 a.m. on the game's first day would skip that day's papers. This is unlikely.
+- **Status.** Needs review.
 
 ### NEW-006 stuck Meadow
 
 - **Observed.** On Friday, after the morning contract payment, Meadow stood at the delivery location all day, and the papers were missing.
-- **Next check.** Inspect NPC scheduling, the special stand encounter, and stale movement or dialogue state alongside NEW-004. The relationship is unproven.
+- **Next check.** Inspect NPC scheduling, the special stand encounter, and stale movement or dialogue state. The missing papers that Friday are explained by the NEW-004 wake-time expiry, now fixed. Meadow's behavior is still unexplained.
 
 ### Other playthrough reports
 
@@ -439,6 +462,16 @@ Seeded engine validation is recorded in each fix entry. These checks cover addit
 ### Andrus
 
 - [x] **NEW-007 — Finish the run from the recovered Sunday save.** Copy `cartlife_fix docs/Andrus-Sunday-OOM-Reproduction/agssave.001.repaired` into the game's save folder as `agssave.001`, keeping the original elsewhere. Continue as Andrus and confirm Sunday loads without stutter or crash. Sell papers for at least an hour of real time, then save and reload. Pay George $119 on Monday, enter the motel room, and reach the credits. Note any long pauses, the time played, and keep the last save if memory errors return. Reported 2026-12-07: the user compiled the branch build and reached the credits from the repaired save. Time played and pauses were not recorded.
+- [ ] **NEW-004 — Daily newspaper delivery after each kind of wake.** Over several days as Andrus, stock each delivery and note whether the next 5 a.m. stack appears at the stand. Include all of the following:
+  - Take the bus between 4 and 5 a.m. and confirm the stack is at the stand on arrival.
+  - Wake before 5 a.m. and choose "back to sleep". Confirm the stack is waiting after the second wake.
+  - On Thursday, sleep early enough to wake before 3 a.m. Friday. Stay awake away from the stand through 5 a.m., renew the contract with Meadow, then confirm Friday's stack is at the stand.
+  - Wake between 3 and 5 a.m. Confirm the stack appears at 5:00, not at wake, and that stocking it before 5 does not produce a second stack.
+  - Sleep through 5 a.m. Confirm the stack is waiting at wake.
+  - Nap during the day. Confirm no extra stack appears at an afternoon or evening wake.
+  - If evicted from the motel, wake at the stand and confirm one stack.
+  - Save just before 5 a.m., reload, and confirm exactly one delivery. Load a save made before this fix and confirm no extra stack appears that day.
+  - Seeded AGS checks passed.
 - [ ] **NEW-005 — Toothbrushing with WASD and arrow keys (Andrus and Melanie).** Start a toothbrushing session at home. Brush with A and D alternating, and confirm each correct stroke advances the stroke count and a repeated key does nothing. After the strokes finish, press S (or Down Arrow) to spit. Repeat the session with only the arrow keys, then mix keys within one session. Holding a direction key and the opposite key together should not advance strokes. Seeded AGS checks passed and confirmed the `eKeyA`, `eKeyD`, and `eKeyS` constants; play it with a real keyboard. Also repeat as Melanie, whose spit step uses the same keys.
 - [ ] **T1 — Resume the tutorial after a passerby conversation.** Start a new game as Andrus and stock the newspaper stand. When Timothy prompts you to open the menu, speak to Bramford or another nearby character and end the conversation. Ask for the reminder at the stand, then open the menu, set the paper price, and close it. Timothy should deliver both the reminder and the feedback. Playthrough 1 reached the motel and first sale, but passerby interactions were unavailable during pricing, so the interrupted path is untested. Rejection occurs at $0.49 or less and at $1.50 or more; $0.50 through $1.49 is accepted. Try a rejected price first and confirm the menu can be reopened. Correct the price to $1, receive the Franklin permit, continue to the motel, and complete the first newspaper sale.
 
